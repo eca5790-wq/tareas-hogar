@@ -228,17 +228,20 @@ function updateCompetitionDOM() {
   const signature = competitionSignature();
   if (box.dataset.scoreboard === signature) return;
 
-  const priorWidths = [...box.querySelectorAll(".competition-fill")].map(
-    fill => parseFloat(getComputedStyle(fill).width) / fill.parentElement.clientWidth * 100
-  );
+  const priorWidths = new Map([...box.querySelectorAll(".competition-row")].map(row => {
+    const fill = row.querySelector(".competition-fill");
+    return [row.dataset.person, parseFloat(getComputedStyle(fill).width) / fill.parentElement.clientWidth * 100];
+  }));
   box.innerHTML = competitionContents();
   box.dataset.scoreboard = signature;
 
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    box.querySelectorAll(".competition-fill").forEach((fill, index) => {
-      if (Number.isFinite(priorWidths[index]) &&
-          Math.abs(priorWidths[index] - parseFloat(fill.style.width)) > 0.5) {
-        fill.animate([{ width: `${priorWidths[index]}%` }, { width: fill.style.width }],
+    box.querySelectorAll(".competition-row").forEach(row => {
+      const fill = row.querySelector(".competition-fill");
+      const priorWidth = priorWidths.get(row.dataset.person);
+      if (Number.isFinite(priorWidth) &&
+          Math.abs(priorWidth - parseFloat(fill.style.width)) > 0.5) {
+        fill.animate([{ width: `${priorWidth}%` }, { width: fill.style.width }],
           { duration: 240, easing: "ease-out" });
       }
     });
@@ -270,6 +273,7 @@ function competitionContents() {
   const a = home.week[first.name];
   const b = home.week[second.name];
   const leader = a === b ? null : a > b ? first.name : second.name;
+  const rankedPeople = leader === second.name ? [second, first] : people;
   const margin = Math.abs(a - b);
   const hasPoints = a !== 0 || b !== 0;
   const title = leader ? `${leader} va por delante` : hasPoints ? "Empate" : "Semana por estrenar";
@@ -294,7 +298,7 @@ function competitionContents() {
       </span>
     </div>
     <div class="competition-scores">
-      ${people.map(person => competitionRow(person, scale, leader)).join("")}
+      ${rankedPeople.map(person => competitionRow(person, scale, leader)).join("")}
     </div>
     ${withCarryover.length ? `
       <div class="competition-previous">
@@ -322,7 +326,7 @@ function competitionRow({ name, personClass }, scale, leader) {
   const width = Math.max(0, Math.min(100, points / scale * 100));
   const winner = name === leader;
   return `
-    <div class="competition-row competition-row--${personClass}${winner ? " winner" : ""}">
+    <div class="competition-row competition-row--${personClass}${winner ? " winner" : ""}" data-person="${personClass}">
       <div class="competition-top">
         <div class="competition-person">
           <span class="competition-avatar" aria-hidden="true">${name[0]}</span>
