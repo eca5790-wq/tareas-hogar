@@ -256,7 +256,7 @@ function competitionSignature() {
 function competitionSection() {
   const signature = competitionSignature();
   return `
-    <section class="home-section" aria-labelledby="competition-title">
+    <section class="home-section competition-section" aria-labelledby="competition-title">
       <div class="competition-box" data-scoreboard="${escapeHTML(signature)}">
         ${competitionContents()}
       </div>
@@ -285,7 +285,7 @@ function competitionContents() {
 
   return `
     <div class="competition-hero">
-      <div>
+      <div class="competition-heading">
         <h2 class="competition-eyebrow" id="competition-title">Competición semanal</h2>
         <p class="competition-lead">${title}</p>
         <p class="competition-margin">${summary}</p>
@@ -300,24 +300,23 @@ function competitionContents() {
     <div class="competition-scores">
       ${rankedPeople.map(person => competitionRow(person, scale, leader)).join("")}
     </div>
-    ${withCarryover.length ? `
-      <div class="competition-previous">
-        <div class="competition-support-title">
-          <h3>Semana pasada</h3>
-          <span>Arrastre acumulado</span>
+    <div class="competition-extras">
+      ${withCarryover.length ? `
+        <div class="competition-previous">
+          <h3 class="competition-support-title">Semana pasada</h3>
+          <dl class="competition-carryover-scores">
+            ${withCarryover.map(({ name, personClass }) => `
+              <div class="competition-carryover--${personClass}">
+                <dt>${name}</dt>
+                <dd>${formatPoints(home.weekDetails.carryover[name])} <span>pts</span></dd>
+              </div>
+            `).join("")}
+          </dl>
+          <p class="competition-carryover-note">Arrastre ya incluido en el total semanal.</p>
         </div>
-        <dl class="competition-carryover-scores">
-          ${withCarryover.map(({ name, personClass }) => `
-            <div class="competition-carryover--${personClass}">
-              <dt>${name}</dt>
-              <dd>${formatPoints(home.weekDetails.carryover[name])} <span>pts</span></dd>
-            </div>
-          `).join("")}
-        </dl>
-        <p class="competition-carryover-note">Ya incluido en el marcador de esta semana.</p>
-      </div>
-    ` : ""}
-    ${recordMini()}
+      ` : ""}
+      ${recordMini()}
+    </div>
   `;
 }
 
@@ -327,13 +326,11 @@ function competitionRow({ name, personClass }, scale, leader) {
   const winner = name === leader;
   return `
     <div class="competition-row competition-row--${personClass}${winner ? " winner" : ""}" data-person="${personClass}">
-      <div class="competition-top">
-        <div class="competition-person">
-          <span class="competition-avatar" aria-hidden="true">${name[0]}</span>
-          <div class="competition-name">${name}${winner ? '<span class="competition-badge">Líder</span>' : ''}</div>
-        </div>
-        <div class="competition-score">${formatPoints(points)} <span>pts</span></div>
+      <div class="competition-person">
+        <span class="competition-avatar" aria-hidden="true">${name[0]}</span>
+        <div class="competition-name">${name}${winner ? '<span class="competition-badge">Líder</span>' : ''}</div>
       </div>
+      <div class="competition-score">${formatPoints(points)} <span>pts</span></div>
       <div class="competition-bar" aria-hidden="true">
         <div class="competition-fill" style="width:${width}%"></div>
       </div>

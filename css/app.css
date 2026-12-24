@@ -1733,9 +1733,11 @@ p{
     color: var(--score-ink);
 }
 
+.home-section.competition-section { margin-bottom: 14px; }
+
 .competition-box {
     border: 1px solid var(--border);
-    padding: 11px;
+    padding: 8px;
     background: var(--surface);
     box-shadow: 0 3px 12px rgb(31 41 55 / .05);
 }
@@ -1748,7 +1750,7 @@ p{
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: 14px;
+    padding: 7px 10px;
     border-radius: 15px;
     background: linear-gradient(121deg, var(--score-hero-a), var(--score-hero-b));
     color: var(--score-hero-ink);
@@ -1769,7 +1771,7 @@ p{
 }
 
 .competition-eyebrow {
-    margin: 0 0 7px;
+    margin: 0 0 2px;
     color: var(--score-hero-note);
     font-size: 10px;
     line-height: 1.3;
@@ -1780,17 +1782,17 @@ p{
 
 .competition-lead {
     color: inherit;
-    font-size: clamp(24px, 7vw, 33px);
+    font-size: clamp(20px, 5.6vw, 25px);
     font-weight: 900;
-    line-height: 1.01;
+    line-height: 1.1;
     letter-spacing: -.038em;
     text-wrap: pretty;
 }
 
 .competition-margin {
     display: inline-block;
-    margin-top: 9px;
-    padding: 3px 8px;
+    margin-top: 3px;
+    padding: 1px 7px;
     border-radius: 999px;
     background: var(--score-hero-chip);
     color: var(--score-hero-note);
@@ -1802,12 +1804,12 @@ p{
 .competition-trophy {
     display: grid;
     position: relative;
-    width: clamp(46px, 13.7vw, 61px);
+    width: clamp(30px, 9vw, 42px);
     aspect-ratio: 1;
     place-items: center;
     color: #66371f;
     border: 2px solid #fff3cc;
-    border-radius: 19px;
+    border-radius: 12px;
     background: #ffd980;
     box-shadow: 0 4px 0 #64778342;
     transform: rotate(8deg);
@@ -1817,24 +1819,30 @@ p{
 .competition-trophy::after {
     content: "✦";
     position: absolute;
-    top: -9px;
-    right: -7px;
+    top: -6px;
+    right: -5px;
     color: var(--score-hero-note);
-    font-size: 17px;
+    font-size: 13px;
     line-height: 1;
 }
 
 .competition-scores {
     display: grid;
-    gap: 12px;
-    padding: 13px 5px 15px;
+    grid-template-columns: max-content minmax(1.5rem, 1fr) minmax(3.6em, auto);
+    gap: 5px 8px;
+    padding: 8px 4px;
 }
 
 .competition-row {
     --competition-bar-color: var(--score-coral);
     --competition-tint: var(--score-coral-well);
     --competition-accent: var(--score-coral-ink);
-    min-width: 0;
+    display: grid;
+    grid-template-columns: 7em minmax(1.5rem, 1fr) minmax(3.6em, auto);
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    line-height: 1.2;
 }
 
 .competition-row--tomas {
@@ -1843,36 +1851,34 @@ p{
     --competition-accent: var(--score-petrol-ink);
 }
 
-.competition-top, .competition-person, .competition-name {
+.competition-person, .competition-name {
     display: flex;
     align-items: center;
 }
 
-.competition-top {
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-}
+.competition-person { grid-column: 1; grid-row: 1; }
+.competition-score { grid-column: 3; grid-row: 1; }
+.competition-bar { grid-column: 2; grid-row: 1; }
 
-.competition-person { min-width: 0; gap: 8px; }
+.competition-person { min-width: 0; gap: 5px; }
 
 .competition-avatar {
     display: grid;
-    flex: 0 0 30px;
-    height: 30px;
+    flex: 0 0 23px;
+    height: 23px;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 8px;
     color: var(--competition-accent);
     background: var(--competition-tint);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
 }
 
-.competition-name { flex-wrap: wrap; gap: 4px 6px; font-size: 15px; font-weight: 850; }
+.competition-name { flex-wrap: wrap; gap: 2px 4px; font-size: 14px; font-weight: 850; }
 
 .competition-badge {
     border-radius: 999px;
-    padding: 3px 7px;
+    padding: 2px 5px;
     background: #ffe5a2;
     color: #66371f;
     font-size: 10px;
@@ -1883,12 +1889,13 @@ p{
 .competition-score {
     text-align: right;
     color: var(--competition-accent);
-    font-size: clamp(28px, 9.5vw, 39px);
+    font-size: clamp(18px, 5vw, 24px);
     font-weight: 950;
     letter-spacing: -.04em;
     line-height: 1.06;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+    max-width: 6em;
 }
 
 .competition-score span, .competition-record strong span {
@@ -1899,7 +1906,7 @@ p{
 }
 
 .competition-bar {
-    height: 9px;
+    height: 7px;
     overflow: hidden;
     background: var(--score-track);
     border-radius: 999px;
@@ -1907,62 +1914,82 @@ p{
 
 .competition-fill { height: 100%; border-radius: inherit; background: var(--competition-bar-color); }
 
+.competition-extras {
+    display: grid;
+    gap: 5px;
+}
+
+.competition-extras:empty { display: none; }
+
 .competition-previous {
-    padding: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding: 5px 8px;
     border: 1px solid var(--score-past-line);
     border-radius: 13px;
     background: var(--score-previous);
 }
 
-.competition-support-title {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 3px 8px;
-}
-
-.competition-support-title h3, .competition-record-label h3 { font-size: 14px; font-weight: 850; }
-.competition-support-title span, .competition-carryover-note { color: var(--score-note); font-size: 11px; }
-.competition-carryover-note { margin-top: 6px; }
+.competition-support-title, .competition-record-label h3 { font-size: 13px; font-weight: 850; }
+.competition-carryover-note { flex-basis: 100%; color: var(--score-note); font-size: 11px; }
 
 .competition-carryover-scores {
-    display: grid;
-    gap: 6px;
-    margin: 8px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    margin: 0;
 }
 
 .competition-carryover-scores > div {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    flex-wrap: wrap;
-    gap: 2px 5px;
-    border-radius: 9px;
-    padding: 5px 8px;
+    gap: 4px;
+    border-radius: 8px;
+    padding: 2px 5px;
     background: var(--surface);
 }
 
 .competition-carryover--elena dd { color: var(--score-coral-ink); }
 .competition-carryover--tomas dd { color: var(--score-petrol-ink); }
 .competition-carryover-scores dt { font-size: 12px; font-weight: 600; }
-.competition-carryover-scores dd { margin: 0; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.competition-carryover-scores dd { margin: 0; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .competition-carryover-scores dd span { font-size: 10px; font-weight: 500; color: var(--score-note); }
 
 .competition-record {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 11px;
-    margin-top: 8px;
+    padding: 4px 8px;
     border-radius: 13px;
     background: var(--score-record);
 }
 
 .competition-record-mark { color: var(--score-record-accent); font-size: 17px; }
-.competition-record-label { flex: 1; min-width: 0; }
-.competition-record-label span { display: block; color: var(--score-note); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
-.competition-record strong { text-align: right; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.competition-record-label { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.competition-record-label span { display: block; color: var(--score-note); font-size: 11px; overflow-wrap: anywhere; }
+.competition-record strong { min-width: 0; max-width: 6em; text-align: right; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Tighten the spacing on Inicio only. Keep all text available at narrow widths. */
+@media (max-width: 480px) {
+    main:has(> .competition-section) { padding-top: 14px; }
+    .competition-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+    .competition-eyebrow { flex-basis: 100%; margin: 0; }
+    .competition-margin { margin-top: 0; }
+    .competition-previous, .competition-record { line-height: 1.22; }
+    .competition-record { gap: 5px; }
+    .competition-record-label h3 { font-size: 12px; }
+    main:has(> .competition-section) .today-section { padding-top: 11px; }
+    main:has(> .competition-section) .today-section-heading { margin-bottom: 8px; }
+}
+
+@media (max-width: 480px) and (max-height: 640px) {
+    main:has(> .competition-section) { padding-top: 10px; }
+    .home-section.competition-section { margin-bottom: 10px; }
+    main:has(> .competition-section) .today-task { min-height: 52px; padding-block: 10px; }
+}
 
 @media (prefers-color-scheme: dark) {
     .competition-box,
