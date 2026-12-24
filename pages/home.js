@@ -222,126 +222,116 @@ function updateRenderedHome() {
 }
 
 function updateCompetitionDOM() {
-  const people = [
-    { name: "Elena", key: "Elena", personClass: "elena", other: "Tomás" },
-    { name: "Tomás", key: "Tomás", personClass: "tomas", other: "Elena" }
-  ];
-
-  people.forEach(person => {
-    const row = document.querySelector(`.competition-row--${person.personClass}`);
-    if (!row) return;
-
-    const points = Number(home.week[person.key]) || 0;
-    const winner = points > (Number(home.week[person.other]) || 0);
-    row.classList.toggle("winner", winner);
-
-    const score = row.querySelector(".competition-score");
-    if (score) score.textContent = `${points} pts`;
-
-    const fill = row.querySelector(".competition-fill");
-    if (fill) {
-      const width = Math.max(8, Math.min(100, Math.round((points / 100) * 100)));
-      fill.dataset.width = String(width);
-      fill.style.width = `${width}%`;
-    }
-
-    const name = row.querySelector(".competition-name");
-    const icon = name?.querySelector(".winner-icon");
-    if (winner && name && !icon) {
-      name.insertAdjacentHTML(
-        "beforeend",
-        '<span class="material-symbols-rounded winner-icon">workspace_premium</span>'
-      );
-    } else if (!winner && icon) {
-      icon.remove();
-    }
-
-    const scoreBlock = row.querySelector(".competition-score-block");
-    let carryover = row.querySelector(".competition-breakdown");
-    const carryoverPoints = Number(home.weekDetails.carryover[person.key]) || 0;
-
-    if (carryoverPoints > 0 && scoreBlock) {
-      if (!carryover) {
-        carryover = document.createElement("div");
-        carryover.className = "task-points-sub competition-breakdown";
-        scoreBlock.appendChild(carryover);
-      }
-      carryover.innerHTML = `<span class="competition-carryover">${carryoverPoints} de la semana pasada</span>`;
-    } else if (carryover) {
-      carryover.remove();
-    }
-  });
-
   const box = document.querySelector(".competition-box");
-  const oldRecord = box?.querySelector(".competition-record");
-  if (box) {
-    if (home.record && oldRecord) {
-      oldRecord.textContent = `Récord semanal más reciente · ${home.record.points} pts · ${home.record.user}`;
-    } else if (home.record && !oldRecord) {
-      box.insertAdjacentHTML("beforeend", recordMini());
-    } else if (!home.record && oldRecord) {
-      oldRecord.remove();
-    }
+  if (!box) return;
+
+  const signature = competitionSignature();
+  if (box.dataset.scoreboard === signature) return;
+
+  const priorWidths = [...box.querySelectorAll(".competition-fill")].map(
+    fill => parseFloat(getComputedStyle(fill).width) / fill.parentElement.clientWidth * 100
+  );
+  box.innerHTML = competitionContents();
+  box.dataset.scoreboard = signature;
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    box.querySelectorAll(".competition-fill").forEach((fill, index) => {
+      if (Number.isFinite(priorWidths[index]) &&
+          Math.abs(priorWidths[index] - parseFloat(fill.style.width)) > 0.5) {
+        fill.animate([{ width: `${priorWidths[index]}%` }, { width: fill.style.width }],
+          { duration: 240, easing: "ease-out" });
+      }
+    });
   }
 }
 
+function competitionSignature() {
+  const { week, weekDetails, record } = home;
+  return JSON.stringify([week, weekDetails.carryover, record]);
+}
+
 function competitionSection() {
-  const elenaPoints = home.week.Elena;
-  const tomasPoints = home.week["Tomás"];
-  const details = home.weekDetails;
-
+  const signature = competitionSignature();
   return `
-    <section class="home-section">
-      <div class="section-title">Competición semanal</div>
-
-      <div class="competition-box">
-        ${competitionRow("Elena", elenaPoints, tomasPoints, details.carryover.Elena, details.earned.Elena)}
-        ${competitionRow("Tomás", tomasPoints, elenaPoints, details.carryover["Tomás"], details.earned["Tomás"])}
-        ${recordMini()}
+    <section class="home-section" aria-labelledby="competition-title">
+      <div class="competition-box" data-scoreboard="${escapeHTML(signature)}">
+        ${competitionContents()}
       </div>
     </section>
   `;
 }
 
-function competitionRow(name, points, otherPoints, carryover = 0, earned = 0) {
-  const MAX_POINTS = 100;
-  const width = Math.max(
-    8,
-    Math.min(100, Math.round((points / MAX_POINTS) * 100))
-  );
-  const winner = points > otherPoints;
-  const personClass = name === "Elena" ? "elena" : "tomas";
+function competitionContents() {
+  const people = [
+    { name: "Elena", personClass: "elena" },
+    { name: "Tomás", personClass: "tomas" }
+  ];
+  const [first, second] = people;
+  const a = home.week[first.name];
+  const b = home.week[second.name];
+  const leader = a === b ? null : a > b ? first.name : second.name;
+  const margin = Math.abs(a - b);
+  const hasPoints = a !== 0 || b !== 0;
+  const title = leader ? `${leader} va por delante` : hasPoints ? "Empate" : "Semana por estrenar";
+  const summary = leader
+    ? `${formatPoints(margin)} ${margin === 1 ? "punto" : "puntos"} de ventaja`
+    : hasPoints ? `${formatPoints(a)} pts cada uno` : "Aún no hay puntos en el marcador";
+  const scale = Math.max(a, b, 1);
+  const withCarryover = people.filter(({ name }) => home.weekDetails.carryover[name] > 0);
 
+  return `
+    <div class="competition-hero">
+      <div>
+        <h2 class="competition-eyebrow" id="competition-title">Competición semanal</h2>
+        <p class="competition-lead">${title}</p>
+        <p class="competition-margin">${summary}</p>
+      </div>
+      <span class="competition-trophy" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" width="26" height="26">
+          <path d="M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3v1.5A4.5 4.5 0 0 0 7.8 12M17 6h4v1.5a4.5 4.5 0 0 1-4.8 4.5M12 15v5m-4 0h8"/>
+          <path d="m12 7.1.55 1.15 1.27.18-.92.89.22 1.25-1.12-.59-1.12.59.22-1.25-.92-.89 1.27-.18L12 7.1Z" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+    </div>
+    <div class="competition-scores">
+      ${people.map(person => competitionRow(person, scale, leader)).join("")}
+    </div>
+    ${withCarryover.length ? `
+      <div class="competition-previous">
+        <div class="competition-support-title">
+          <h3>Semana pasada</h3>
+          <span>Arrastre acumulado</span>
+        </div>
+        <dl class="competition-carryover-scores">
+          ${withCarryover.map(({ name, personClass }) => `
+            <div class="competition-carryover--${personClass}">
+              <dt>${name}</dt>
+              <dd>${formatPoints(home.weekDetails.carryover[name])} <span>pts</span></dd>
+            </div>
+          `).join("")}
+        </dl>
+        <p class="competition-carryover-note">Ya incluido en el marcador de esta semana.</p>
+      </div>
+    ` : ""}
+    ${recordMini()}
+  `;
+}
+
+function competitionRow({ name, personClass }, scale, leader) {
+  const points = home.week[name];
+  const width = Math.max(0, Math.min(100, points / scale * 100));
+  const winner = name === leader;
   return `
     <div class="competition-row competition-row--${personClass}${winner ? " winner" : ""}">
       <div class="competition-top">
-        <div class="competition-name">
-          ${name}
-          ${
-            winner
-              ? `<span class="material-symbols-rounded winner-icon">
-                   workspace_premium
-                 </span>`
-              : ""
-          }
+        <div class="competition-person">
+          <span class="competition-avatar" aria-hidden="true">${name[0]}</span>
+          <div class="competition-name">${name}${winner ? '<span class="competition-badge">Líder</span>' : ''}</div>
         </div>
-
-        <div class="competition-score-block">
-          <div class="competition-score">${points} pts</div>
-          ${
-            carryover > 0
-              ? `<div class="task-points-sub competition-breakdown">
-                   <span class="competition-carryover">
-                     ${carryover} de la semana pasada
-                   </span>
-                 </div>`
-              : ""
-          }
-        </div>
+        <div class="competition-score">${formatPoints(points)} <span>pts</span></div>
       </div>
-
-      <div class="competition-bar">
-        <div class="competition-fill" data-width="${width}"></div>
+      <div class="competition-bar" aria-hidden="true">
+        <div class="competition-fill" style="width:${width}%"></div>
       </div>
     </div>
   `;
@@ -349,15 +339,20 @@ function competitionRow(name, points, otherPoints, carryover = 0, earned = 0) {
 
 function recordMini() {
   if (!home.record) return "";
-
   return `
     <div class="competition-record">
-      <span>
-        Récord semanal más reciente · ${home.record.points} pts ·
-        ${home.record.user}
-      </span>
+      <span class="competition-record-mark" aria-hidden="true">✦</span>
+      <div class="competition-record-label">
+        <h3>Récord semanal</h3>
+        <span>${escapeHTML(home.record.user)} · Últimos 3 meses</span>
+      </div>
+      <strong>${escapeHTML(formatPoints(home.record.points))} <span>pts</span></strong>
     </div>
   `;
+}
+
+function formatPoints(value) {
+  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 10 }).format(value);
 }
 
 function initEvents() {
@@ -382,14 +377,6 @@ function initEvents() {
       loadHome();
     };
   }
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      document.querySelectorAll(".competition-fill").forEach(element => {
-        element.style.width = element.dataset.width + "%";
-      });
-    });
-  });
 }
 
 function showTodayPending() {

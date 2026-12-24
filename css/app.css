@@ -1699,157 +1699,291 @@ p{
     color:var(--warning);
 }
 
-.competition-box{
-
-    background:var(--surface);
-
-    border-radius:var(--radius-xl);
-
-    border:1px solid var(--border);
-
-    padding:16px;
-
+/* Inicio: weekly scoreboard */
+@font-face {
+    font-family: Nunito Scoreboard;
+    src: url("../assets/nunito-latin-wght-normal.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
 }
 
-.competition-header{
-
-    font-size:13px;
-    font-weight:600;
-
-    color:var(--text-secondary);
-
-    margin-bottom:12px;
-
+.competition-box {
+    --score-ink: #24333d;
+    --score-note: #54616b;
+    --score-track: #edf0f1;
+    --score-previous: #f6f7f7;
+    --score-past-line: #e5e9eb;
+    --score-record: #f8f3e9;
+    --score-record-accent: #875722;
+    --score-hero-ink: #203c49;
+    --score-hero-note: #2c5969;
+    --score-hero-a: #e4eeef;
+    --score-hero-b: #f2f4f2;
+    --score-hero-chip: #fcfdfb;
+    --score-hero-orbit: #c3d7dd;
+    --score-coral: #ce6b59;
+    --score-coral-well: #f9e7e3;
+    --score-coral-ink: #963f34;
+    --score-petrol: #316d83;
+    --score-petrol-well: #e1edf0;
+    --score-petrol-ink: #20576d;
+    font-family: Nunito Scoreboard, ui-rounded, system-ui, sans-serif;
+    color: var(--score-ink);
+    border: 1px solid var(--border);
+    padding: 11px;
+    background: var(--surface);
+    box-shadow: 0 3px 12px rgb(31 41 55 / .05);
 }
 
-/* filas */
-
-.competition-row{
-    margin-bottom:16px;
+.competition-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 14px;
+    border-radius: 15px;
+    background: linear-gradient(121deg, var(--score-hero-a), var(--score-hero-b));
+    color: var(--score-hero-ink);
 }
 
-.competition-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    margin-bottom:6px;
+.competition-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 160px;
+    height: 160px;
+    right: -45px;
+    top: -27px;
+    border-radius: 50%;
+    border: 15px solid var(--score-hero-orbit);
+    opacity: .37;
+    pointer-events: none;
 }
 
-.competition-name{
-    font-size:14px;
-    font-weight:500;
+.competition-eyebrow {
+    margin: 0 0 7px;
+    color: var(--score-hero-note);
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
 }
 
-.competition-score-block{
-    min-width:0;
-    text-align:right;
+.competition-lead {
+    color: inherit;
+    font-size: clamp(24px, 7vw, 33px);
+    font-weight: 900;
+    line-height: 1.01;
+    letter-spacing: -.038em;
+    text-wrap: pretty;
 }
 
-.competition-score{
-    font-size:16px;
-    font-weight:700;
-    line-height:1.15;
+.competition-margin {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--score-hero-chip);
+    color: var(--score-hero-note);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.35;
 }
 
-.competition-breakdown{
-    display:flex;
-    justify-content:flex-end;
-    flex-wrap:wrap;
-    gap:6px;
-    margin-top:6px;
+.competition-trophy {
+    display: grid;
+    position: relative;
+    width: clamp(46px, 13.7vw, 61px);
+    aspect-ratio: 1;
+    place-items: center;
+    color: #66371f;
+    border: 2px solid #fff3cc;
+    border-radius: 19px;
+    background: #ffd980;
+    box-shadow: 0 4px 0 #64778342;
+    transform: rotate(8deg);
 }
 
-.competition-earned,
-.competition-carryover{
-    display:inline-flex;
-    align-items:baseline;
-    gap:4px;
-    padding:4px 8px;
-    border-radius:var(--radius-pill);
-    font-size:11px;
-    line-height:1;
-    white-space:nowrap;
+.competition-trophy svg { width: 64%; height: 64%; }
+.competition-trophy::after {
+    content: "✦";
+    position: absolute;
+    top: -9px;
+    right: -7px;
+    color: var(--score-hero-note);
+    font-size: 17px;
+    line-height: 1;
 }
 
-.competition-breakdown strong{
-    font-size:12px;
-    font-weight:700;
+.competition-scores {
+    display: grid;
+    gap: 12px;
+    padding: 13px 5px 15px;
 }
 
-.competition-breakdown small{
-    color:var(--text-secondary);
-    font-size:10px;
+.competition-row {
+    --competition-bar-color: var(--score-coral);
+    --competition-tint: var(--score-coral-well);
+    --competition-accent: var(--score-coral-ink);
+    min-width: 0;
 }
 
-.competition-points{
-    width:35px;
-    text-align:right;
-    font-size:13px;
-    font-weight:600;
-    color:var(--text-secondary);
+.competition-row--tomas {
+    --competition-bar-color: var(--score-petrol);
+    --competition-tint: var(--score-petrol-well);
+    --competition-accent: var(--score-petrol-ink);
 }
 
-.competition-fill{
-    width:0%;
-    height:8px;
-    background:var(--primary);
-    border-radius:var(--radius-pill);
-    transition:width .6s ease;
+.competition-top, .competition-person, .competition-name {
+    display: flex;
+    align-items: center;
 }
 
-.competition-row--elena .competition-name,
-.competition-row--elena .competition-score,
-.competition-row--elena .competition-breakdown strong{
-    color:var(--elena);
+.competition-top {
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
 }
 
-.competition-row--elena .competition-earned,
-.competition-row--elena .competition-carryover{
-    background:var(--elena-soft);
+.competition-person { min-width: 0; gap: 8px; }
+
+.competition-avatar {
+    display: grid;
+    flex: 0 0 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 11px;
+    color: var(--competition-accent);
+    background: var(--competition-tint);
+    font-size: 14px;
+    font-weight: 700;
 }
 
-.competition-row--elena .competition-fill{
-    background:var(--elena);
+.competition-name { flex-wrap: wrap; gap: 4px 6px; font-size: 15px; font-weight: 850; }
+
+.competition-badge {
+    border-radius: 999px;
+    padding: 3px 7px;
+    background: #ffe5a2;
+    color: #66371f;
+    font-size: 10px;
+    font-weight: 850;
+    line-height: 1.15;
 }
 
-.competition-row--tomas .competition-name,
-.competition-row--tomas .competition-score,
-.competition-row--tomas .competition-breakdown strong{
-    color:var(--tomas);
+.competition-score {
+    text-align: right;
+    color: var(--competition-accent);
+    font-size: clamp(28px, 9.5vw, 39px);
+    font-weight: 950;
+    letter-spacing: -.04em;
+    line-height: 1.06;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
-.competition-row--tomas .competition-earned,
-.competition-row--tomas .competition-carryover{
-    background:var(--tomas-soft);
+.competition-score span, .competition-record strong span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--score-note);
+    white-space: nowrap;
 }
 
-.competition-row--tomas .competition-fill{
-    background:var(--tomas);
+.competition-bar {
+    height: 9px;
+    overflow: hidden;
+    background: var(--score-track);
+    border-radius: 999px;
 }
 
-.competition-row.winner{
-    opacity:1;
+.competition-fill { height: 100%; border-radius: inherit; background: var(--competition-bar-color); }
+
+.competition-previous {
+    padding: 11px;
+    border: 1px solid var(--score-past-line);
+    border-radius: 13px;
+    background: var(--score-previous);
 }
 
-.competition-row.winner .competition-name{
-    font-weight:700;
+.competition-support-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 8px;
 }
 
-.competition-row.winner .competition-fill{
-    filter:saturate(1.12);
+.competition-support-title h3, .competition-record-label h3 { font-size: 14px; font-weight: 850; }
+.competition-support-title span, .competition-carryover-note { color: var(--score-note); font-size: 11px; }
+.competition-carryover-note { margin-top: 6px; }
+
+.competition-carryover-scores {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
 }
 
-.competition-row:not(.winner){
-    opacity:.78;
+.competition-carryover-scores > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    border-radius: 9px;
+    padding: 5px 8px;
+    background: var(--surface);
 }
-/* record */
 
-.competition-record{
-    margin-top:10px;
-    font-size:12px;
-    color:var(--text-secondary);
+.competition-carryover--elena dd { color: var(--score-coral-ink); }
+.competition-carryover--tomas dd { color: var(--score-petrol-ink); }
+.competition-carryover-scores dt { font-size: 12px; font-weight: 600; }
+.competition-carryover-scores dd { margin: 0; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.competition-carryover-scores dd span { font-size: 10px; font-weight: 500; color: var(--score-note); }
+
+.competition-record {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    margin-top: 8px;
+    border-radius: 13px;
+    background: var(--score-record);
 }
+
+.competition-record-mark { color: var(--score-record-accent); font-size: 17px; }
+.competition-record-label { flex: 1; min-width: 0; }
+.competition-record-label span { display: block; color: var(--score-note); font-size: 11px; margin-top: 2px; overflow-wrap: anywhere; }
+.competition-record strong { text-align: right; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+@media (prefers-color-scheme: dark) {
+    .competition-box {
+        --score-ink: #f0f3f3;
+        --score-note: #b7c2c8;
+        --score-track: #343b40;
+        --score-previous: #262e32;
+        --score-past-line: #3c474e;
+        --score-record: #372f29;
+        --score-record-accent: #f7d199;
+        --score-hero-ink: #edf6f6;
+        --score-hero-note: #d4e7eb;
+        --score-hero-a: #294653;
+        --score-hero-b: #263740;
+        --score-hero-chip: #23333c;
+        --score-hero-orbit: #466470;
+        --score-coral: #ef947e;
+        --score-coral-well: #51352f;
+        --score-coral-ink: #ffc0ad;
+        --score-petrol: #72b1c6;
+        --score-petrol-well: #273f4d;
+        --score-petrol-ink: #a7deee;
+    }
+}
+
 .stats-summary{
     display:flex;
     justify-content:space-between;
