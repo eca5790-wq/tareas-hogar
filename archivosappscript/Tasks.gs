@@ -139,7 +139,7 @@ function registerTask(data) {
     };
   }
 
-  const points = calculateFinalPoints(data.taskId);
+  const points = calculateFinalPoints(data.taskId, row);
 
   const historyId = saveHistory({
     fecha: taskDate,

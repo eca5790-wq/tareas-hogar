@@ -3,21 +3,36 @@ import { showToast } from "../components/toast.js";
 import { navigate, getCurrentPage } from "../js/router.js";
 import {
     getPointsConfiguration,
+    hasPendingHistoryChange,
     updatePointsConfiguration
 } from "../js/api.js";
 
 const SETTINGS_CACHE_KEY = "tareas-hogar-settings-points-v1";
 let settingsLoadRequest = 0;
+let pointsSaveInProgress = false;
 
 export async function loadSettings() {
     const requestId = ++settingsLoadRequest;
     const cachedPoints = readCachedPoints();
 
     document.getElementById("header").innerHTML = `<h2>Ajustes</h2>`;
+    document.getElementById("content").innerHTML = `
+        <div id="pointsSettings"></div>
+        <h3 class="settings-heading" id="appUpdateHeading">Aplicación</h3>
+        <section class="settings-group settings-export" aria-labelledby="appUpdateHeading">
+            <p id="appUpdateHelp">Vuelve a cargar los archivos de la app sin borrar tus tareas, historial ni preferencias.</p>
+            <output class="settings-help" id="appUpdateStatus" role="status"></output>
+            <button id="appUpdateButton" class="secondary-button" type="button" aria-describedby="appUpdateHelp">
+                Restablecer caché
+            </button>
+        </section>
+    `;
+    document.getElementById("appUpdateButton").addEventListener("click", updateApp);
+    const pointsSettings = document.getElementById("pointsSettings");
     if (cachedPoints) {
         renderSettings(cachedPoints);
     } else {
-        document.getElementById("content").innerHTML = `
+        pointsSettings.innerHTML = `
             <p class="settings-loading">Cargando ajustes…</p>
         `;
     }
@@ -47,17 +62,70 @@ export async function loadSettings() {
         ) return;
 
         if (document.getElementById("pointsForm")) {
-            document.getElementById("content").insertAdjacentHTML(
+            pointsSettings.insertAdjacentHTML(
                 "afterbegin",
                 `<p class="settings-help settings-stale-note">No se pudieron actualizar los ajustes. Se muestran los últimos valores cargados.</p>`
             );
         } else {
-            document.getElementById("content").innerHTML = `
+            pointsSettings.innerHTML = `
                 <section class="card">
                     <p>No se pudieron cargar los ajustes. Comprueba la conexión y vuelve a intentarlo.</p>
                 </section>
             `;
         }
+    }
+}
+
+function canUpdateApp(status) {
+    if (hasPendingHistoryChange()) {
+        status.textContent = "Espera a que termine el cambio del historial.";
+        return false;
+    }
+    if (pointsSaveInProgress) {
+        status.textContent = "Espera a que terminen de guardarse las reglas.";
+        return false;
+    }
+    if (document.getElementById("pointsForm")?.dataset.dirty === "true") {
+        status.textContent = "Guarda los cambios de las reglas antes de actualizar.";
+        return false;
+    }
+    return true;
+}
+
+async function updateApp(event) {
+    const button = event.currentTarget;
+    const status = document.getElementById("appUpdateStatus");
+    if (!canUpdateApp(status)) return;
+    if (!HTMLScriptElement.supports?.("importmap")) {
+        status.textContent = "Para usar esta opción, actualiza tu navegador.";
+        return;
+    }
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("actualizar", String(Date.now()));
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    let reopening = false;
+    button.disabled = true;
+    status.textContent = "Cargando los archivos de la app…";
+    try {
+        // Keep the current app open if the network or the deployment is unavailable.
+        const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        if (!page.querySelector('meta[name="tareas-hogar-release"]')) {
+            throw new Error("No se encontró la app en la respuesta");
+        }
+        if (!button.isConnected || !canUpdateApp(status)) return;
+
+        status.textContent = "Abriendo la app de nuevo…";
+        window.location.replace(url.href);
+        reopening = true;
+    } catch (error) {
+        status.textContent = "No se pudo restablecer la caché. Comprueba la conexión y vuelve a intentarlo.";
+    } finally {
+        window.clearTimeout(timeout);
+        if (!reopening) button.disabled = false;
     }
 }
 
@@ -105,7 +173,7 @@ function updateSettingsFields(form, points) {
 }
 
 function renderSettings(points) {
-    document.getElementById("content").innerHTML = `
+    document.getElementById("pointsSettings").innerHTML = `
         <h3 class="settings-heading">Gestión</h3>
         <section class="settings-group settings-export">
             <p>Administra las tareas disponibles, sus puntos y el bonus de cada una.</p>
@@ -192,24 +260,27 @@ function renderSettings(points) {
 async function savePoints(event) {
     event.preventDefault();
 
-    const values = new FormData(event.currentTarget);
-    const result = await runRequest(() =>
-        updatePointsConfiguration({
-            bonusDays: values.get("bonusDays"),
-            bonusPoints: values.get("bonusPoints"),
-            maxBonus: values.get("maxBonus")
-        })
-    );
-
-    if (result) {
+    if (pointsSaveInProgress) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const fields = Array.from(form.elements);
+    pointsSaveInProgress = true;
+    fields.forEach(field => { field.disabled = true; });
+    try {
         const savedPoints = {
             bonusDays: values.get("bonusDays"),
             bonusPoints: values.get("bonusPoints"),
             maxBonus: values.get("maxBonus")
         };
-        writeCachedPoints(savedPoints);
-        event.currentTarget.dataset.dirty = "false";
-        showToast("Reglas de puntos guardadas");
+        const result = await runRequest(() => updatePointsConfiguration(savedPoints));
+        if (result) {
+            writeCachedPoints(savedPoints);
+            form.dataset.dirty = "false";
+            showToast("Reglas de puntos guardadas");
+        }
+    } finally {
+        pointsSaveInProgress = false;
+        fields.forEach(field => { field.disabled = false; });
     }
 }
 

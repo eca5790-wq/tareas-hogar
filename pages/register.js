@@ -20,6 +20,7 @@ let registerLoadRequest = 0;
 let isLoading = false;
 let currentSearchText = "";
 const openCategoryIds = new Set();
+const pendingTaskIds = new Set();
 
 function createEmptyScreenData() {
   return {
@@ -247,27 +248,41 @@ function escapeHTML(value) {
 }
 
 function renderTask(task) {
+  const id = String(task.id);
+  const isPending = pendingTaskIds.has(id);
   return `
-    <div class="task-item" data-id="${task.id}">
+    <div class="task-item" data-id="${escapeHTML(id)}" aria-disabled="${isPending}">
       <div>
         <div class="task-name">${escapeHTML(task.nombre || "Tarea")}</div>
       </div>
 
-      <div class="task-points">+${Number(task.puntos) || 0}</div>
+      <div class="task-points">
+        <span class="task-points-value" ${isPending ? "hidden" : ""}>+${Number(task.puntos) || 0}</span>
+        <span class="register-task-status" role="status">${isPending ? "Guardando…" : ""}</span>
+      </div>
     </div>
   `;
 }
 
+function setTaskPending(id, isPending) {
+  if (isPending) pendingTaskIds.add(id);
+  else pendingTaskIds.delete(id);
+
+  // A search or a fresh response can replace the original row while saving.
+  document.querySelectorAll("#taskContainer .task-item").forEach(row => {
+    if (row.dataset.id !== id) return;
+    row.setAttribute("aria-disabled", String(isPending));
+    row.querySelector(".task-points-value").hidden = isPending;
+    row.querySelector(".register-task-status").textContent = isPending ? "Guardando…" : "";
+  });
+}
+
 async function handleTaskClick(event) {
   const item = event.target.closest(".task-item");
-  if (!item || item.dataset.pending === "true") return;
+  if (!item || pendingTaskIds.has(item.dataset.id)) return;
 
   const id = item.dataset.id;
-  item.dataset.pending = "true";
-  item.style.pointerEvents = "none";
-  item.style.transition = "transform .15s ease, opacity .15s ease";
-  item.style.transform = "scale(0.96)";
-  item.style.opacity = "0.6";
+  setTaskPending(id, true);
 
   try {
     const date = document.getElementById("registerDate")?.value;
@@ -294,10 +309,7 @@ async function handleTaskClick(event) {
     console.error(error);
     showToast("Error al guardar");
   } finally {
-    item.dataset.pending = "false";
-    item.style.pointerEvents = "";
-    item.style.transform = "";
-    item.style.opacity = "";
+    setTaskPending(id, false);
   }
 }
 

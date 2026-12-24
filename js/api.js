@@ -197,22 +197,29 @@ function requestJSONP(action, params = {}) {
 
 /* Cambios */
 
-export async function registerTask(taskId, user, date) {
-  const result = await request("registerTask", {
-    taskId,
-    user,
-    date
-  });
+let pendingHistoryChanges = 0;
 
-  clearCache();
-  return result;
+export function hasPendingHistoryChange() {
+  return pendingHistoryChanges > 0;
 }
 
-export async function deleteHistory(id) {
-  const result = await request("deleteHistory", { id });
+async function changeHistory(action, params) {
+  pendingHistoryChanges++;
+  try {
+    const result = await request(action, params);
+    clearCache();
+    return result;
+  } finally {
+    pendingHistoryChanges--;
+  }
+}
 
-  clearCache();
-  return result;
+export function registerTask(taskId, user, date) {
+  return changeHistory("registerTask", { taskId, user, date });
+}
+
+export function deleteHistory(id) {
+  return changeHistory("deleteHistory", { id });
 }
 
 export async function createTask(task) {

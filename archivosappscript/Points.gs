@@ -133,8 +133,9 @@ function updatePointsConfiguration(data) {
   return { success: true, ...config };
 }
 
-function calculateBonus(taskId) {
-  if (!getTaskBonusEnabled(taskId)) return 0;
+function calculateBonus(taskId, taskRow) {
+  const bonusEnabled = taskRow ? isTaskBonusEnabled(taskRow[8]) : getTaskBonusEnabled(taskId);
+  if (!bonusEnabled) return 0;
 
   const history = getCachedHistory();
   let lastExecution = null;
@@ -149,23 +150,23 @@ function calculateBonus(taskId) {
 
   if (!lastExecution) return 0;
 
-  const config = getPointsConfiguration();
-  const bonusDays = Math.max(1, config.bonusDays);
   const diffDays = Math.floor(
     (new Date() - new Date(lastExecution[1])) / (1000 * 60 * 60 * 24)
   );
 
   if (diffDays <= 0) return 0;
 
+  const config = getPointsConfiguration();
+  const bonusDays = Math.max(1, config.bonusDays);
   return Math.min(
     Math.floor(diffDays / bonusDays) * config.bonusPoints,
     config.maxBonus
   );
 }
 
-function calculateFinalPoints(taskId) {
-  const basePoints = getBasePoints(taskId);
-  const bonus = calculateBonus(taskId);
+function calculateFinalPoints(taskId, taskRow) {
+  const basePoints = taskRow ? Number(taskRow[3]) || 0 : getBasePoints(taskId);
+  const bonus = calculateBonus(taskId, taskRow);
 
   return {
     basePoints,

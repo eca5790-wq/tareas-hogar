@@ -19,7 +19,31 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&icon_names=home,add_circle,bar_chart,settings,delete,arrow_back,arrow_forward,restaurant,weekend,bed,bathtub,local_laundry_service,cleaning_services,shopping_cart,pets,category,expand_more,workspace_premium,event_available,search,radio_button_unchecked,chevron_right,add,check,close&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/app.css">
+    <meta name="tareas-hogar-release" content="20261224-1">
+    <script>
+        // One version for the stylesheet and the whole ES module graph.
+        const release = document.querySelector('meta[name="tareas-hogar-release"]').content;
+        const refresh = new URL(location.href).searchParams.get("actualizar");
+        const version = /^\d{13}$/.test(refresh || "") ? `${release}.${refresh}` : release;
+        const withVersion = path => `${path}?v=${version}`;
+        const modules = [
+            "components/dialog.js", "components/navbar.js", "components/taskItem.js", "components/toast.js",
+            "js/api.js", "js/app.js", "js/config.js", "js/constants.js", "js/router.js", "js/ui.js",
+            "pages/category-selector.js", "pages/history.js", "pages/home.js", "pages/register.js",
+            "pages/schedule-editor.js", "pages/settings.js", "pages/stats.js", "pages/task-detail.js", "pages/tasks.js"
+        ];
+        const map = document.createElement("script");
+        map.type = "importmap";
+        map.textContent = JSON.stringify({ imports: Object.fromEntries(
+            modules.map(file => [`./${file}`, withVersion(`./${file}`)])
+        ) });
+        document.head.append(map);
+
+        const styles = document.createElement("link");
+        styles.rel = "stylesheet";
+        styles.href = withVersion("./css/app.css");
+        document.head.append(styles);
+    </script>
 </head>
 <body>
     <div id="app">
@@ -28,6 +52,15 @@
         <nav id="navbar"></nav>
     </div>
 
-    <script type="module" src="./js/app.js"></script>
+    <script type="module">
+        import "./js/app.js";
+
+        // Remove the temporary update parameter only after the modules loaded.
+        const url = new URL(window.location.href);
+        if (/^\d{13}$/.test(url.searchParams.get("actualizar") || "")) {
+            url.searchParams.delete("actualizar");
+            window.history.replaceState(window.history.state, "", url.href);
+        }
+    </script>
 </body>
 </html>
