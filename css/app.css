@@ -38,6 +38,7 @@
     --danger-soft:#FEF2F2;
     --success-soft:#ECFDF3;
 
+    --navbar-height:calc(72px + env(safe-area-inset-bottom, 0px));
     --nav-active-bg:#EAF0F2;
     --switch-off-bg:#D1D5DB;
     --record-gradient-1:#F9FAFB;
@@ -196,7 +197,7 @@ nav{
 
     max-width:480px;
 
-    height:calc(72px + env(safe-area-inset-bottom, 0px));
+    height:var(--navbar-height);
 
     padding-bottom:env(safe-area-inset-bottom, 0px);
 
@@ -1026,9 +1027,11 @@ p{
     position:fixed;
 
     left:50%;
-    bottom:32px;
+    bottom:calc(var(--navbar-height) + 12px);
+    width:max-content;
+    max-width:min(calc(100% - 24px), 432px);
 
-    transform:translateX(-50%) translateY(30px);
+    transform:translateX(-50%) translateY(8px);
 
     background:#222;
     color:#fff;
@@ -1042,8 +1045,10 @@ p{
     box-shadow:0 10px 30px rgba(0,0,0,.15);
 
     opacity:0;
+    visibility:hidden;
+    pointer-events:none;
 
-    transition:.25s;
+    transition:opacity .25s, transform .25s;
 
     z-index:2000;
 
@@ -1081,10 +1086,16 @@ p{
 
 .toast.show{
 
+    visibility:visible;
     opacity:1;
 
     transform:translateX(-50%) translateY(0);
 
+}
+
+/* Only Deshacer should catch taps, and only while the toast is visible. */
+.toast.show .toast-action{
+    pointer-events:auto;
 }
 /* ===========================
    HOME
