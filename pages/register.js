@@ -13,6 +13,7 @@ function categoryColorClass(categoryId) {
 }
 
 const REGISTER_CACHE_PREFIX = "tareas-hogar-api-v1:registerScreen:";
+const QUICK_TASK_LIMIT = 3;
 const REGISTER_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 let screenData = createEmptyScreenData();
@@ -112,8 +113,14 @@ export async function loadRegister() {
 }
 
 function renderPage() {
+  const profileName = APP.currentUser;
+  const profileClass = profileName === "Tomás" ? " register-profile--tomas" : "";
   document.getElementById("header").innerHTML = `
     <h2>Registrar</h2>
+    <p class="register-profile${profileClass}">
+      <span>Registrando como</span>
+      <strong>${escapeHTML(profileName)}</strong>
+    </p>
   `;
 
   document.getElementById("content").innerHTML = `
@@ -123,14 +130,15 @@ function renderPage() {
       <small>Puedes elegir cualquier día de esta semana hasta hoy.</small>
     </div>
 
-    <div class="search-box">
-      <span class="material-symbols-rounded">search</span>
+    <div class="search-box register-search-box">
+      <span class="material-symbols-rounded" aria-hidden="true">search</span>
 
       <input
         id="searchTask"
         class="search-input"
         type="text"
         placeholder="Buscar una tarea..."
+        aria-label="Buscar una tarea"
       >
     </div>
 
@@ -199,6 +207,38 @@ function getFilteredData(searchText = "") {
   };
 }
 
+function getQuickTasks(data) {
+  // Do not repeat tasks already listed in "Te toca hoy" on Home.
+  const todayIds = new Set(data.today.map(task => String(task?.id)));
+  const tasksById = new Map(data.categories.flatMap(category =>
+    (category.tareas || []).map(task => [String(task.id), task])
+  ));
+  const selected = new Map();
+
+  for (const task of data.frequent) {
+    if (task?.id == null || task.id === "") continue;
+    const id = String(task.id);
+    if (todayIds.has(id) || selected.has(id) || !tasksById.has(id)) continue;
+    selected.set(id, tasksById.get(id));
+    if (selected.size === QUICK_TASK_LIMIT) break;
+  }
+
+  return [...selected.values()];
+}
+
+function renderQuickTasks(tasks) {
+  if (!tasks.length) return "";
+
+  return `
+    <section class="register-quick" aria-labelledby="registerQuickTitle">
+      <h3 id="registerQuickTitle" class="section-title">Accesos rápidos</h3>
+      <div class="register-quick-list">
+        ${tasks.map(renderTask).join("")}
+      </div>
+    </section>
+  `;
+}
+
 function renderScreen(data) {
   const container = document.getElementById("taskContainer");
   if (!container) return;
@@ -210,9 +250,10 @@ function renderScreen(data) {
     return;
   }
 
-  container.innerHTML = data.categories
-    .map(category => renderCategory(category, Boolean(currentSearchText)))
-    .join("");
+  const searching = Boolean(currentSearchText);
+  const quick = searching ? "" : renderQuickTasks(getQuickTasks(data));
+  const categories = data.categories.map(category => renderCategory(category, searching)).join("");
+  container.innerHTML = quick + categories;
 }
 
 function renderCategory(category, searchActive = false) {
@@ -251,16 +292,13 @@ function renderTask(task) {
   const id = String(task.id);
   const isPending = pendingTaskIds.has(id);
   return `
-    <div class="task-item" data-id="${escapeHTML(id)}" aria-disabled="${isPending}">
-      <div>
-        <div class="task-name">${escapeHTML(task.nombre || "Tarea")}</div>
-      </div>
-
-      <div class="task-points">
+    <button type="button" class="task-item register-task-button" data-id="${escapeHTML(id)}" aria-disabled="${isPending}">
+      <span class="task-name">${escapeHTML(task.nombre || "Tarea")}</span>
+      <span class="task-points">
         <span class="task-points-value" ${isPending ? "hidden" : ""}>+${Number(task.puntos) || 0}</span>
         <span class="register-task-status" role="status">${isPending ? "Guardando…" : ""}</span>
-      </div>
-    </div>
+      </span>
+    </button>
   `;
 }
 
