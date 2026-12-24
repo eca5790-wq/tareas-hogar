@@ -1699,7 +1699,7 @@ p{
     color:var(--warning);
 }
 
-/* Shared scoreboard and statistics typography and color tokens */
+/* Shared competition, statistics and settings typography and colors */
 @font-face {
     font-family: Nunito Scoreboard;
     src: url("../assets/nunito-latin-wght-normal.woff2") format("woff2");
@@ -1709,7 +1709,8 @@ p{
 }
 
 .competition-box,
-.stats-overview {
+.stats-overview,
+.settings-overview {
     --score-ink: #24333d;
     --score-note: #54616b;
     --score-track: #edf0f1;
@@ -2053,7 +2054,8 @@ p{
 
 @media (prefers-color-scheme: dark) {
     .competition-box,
-    .stats-overview {
+    .stats-overview,
+    .settings-overview {
         --score-ink: #f0f3f3;
         --score-note: #b7c2c8;
         --score-track: #343b40;
@@ -2166,7 +2168,8 @@ main {
 }
 
 /* Estadísticas */
-header .stats-page-title {
+header .stats-page-title,
+header .settings-page-title {
     font-family: Nunito Scoreboard, ui-rounded, system-ui, sans-serif;
     font-weight: 900;
     letter-spacing: -.025em;
@@ -2752,3 +2755,165 @@ header .stats-page-title {
 
 .recent-person--elena { color: var(--elena); }
 .recent-person--tomas { color: var(--tomas); }
+
+/* Ajustes */
+main:has(> .settings-overview) { padding-top: 15px; }
+
+.settings-overview,
+.settings-overview #pointsSettings {
+    display: grid;
+    gap: 12px;
+}
+
+.settings-overview .settings-group {
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    overflow: visible;
+    box-shadow: 0 3px 12px rgb(31 41 55 / .05);
+}
+
+.settings-overview .settings-management { padding: 8px; }
+.settings-management-inner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: linear-gradient(121deg, var(--score-hero-a), var(--score-hero-b));
+    color: var(--score-hero-ink);
+}
+
+.settings-management-inner::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -45px;
+    top: -55px;
+    width: 154px;
+    aspect-ratio: 1;
+    border: 15px solid var(--score-hero-orbit);
+    border-radius: 50%;
+    opacity: .37;
+    pointer-events: none;
+}
+
+.settings-card-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 6px;
+}
+
+.settings-card-icon {
+    display: grid;
+    flex: 0 0 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--score-previous);
+    color: var(--score-note);
+}
+
+.settings-management .settings-card-icon {
+    background: var(--score-hero-chip);
+    color: var(--score-hero-note);
+}
+
+.settings-bonus .settings-card-icon {
+    background: var(--score-record);
+    color: var(--score-record-accent);
+}
+
+.settings-card-icon svg, .settings-management button svg { width: 19px; height: 19px; }
+
+.settings-overview .settings-heading {
+    margin: 0;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1.16;
+    font-weight: 900;
+    letter-spacing: -.025em;
+    text-transform: none;
+}
+
+.settings-overview .settings-help,
+.settings-overview .settings-export p,
+.settings-overview .settings-loading {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--score-note);
+}
+
+.settings-management.settings-export p { color: var(--score-hero-note); }
+.settings-overview #appUpdateStatus:not(:empty) { display: block; margin-top: 9px; }
+.settings-overview .settings-loading,
+.settings-overview .settings-stale-note { padding: 10px 12px; }
+
+.settings-overview .category-form { padding: 0; }
+.settings-fields { margin-top: 7px; }
+.settings-overview .settings-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(72px, 24%);
+    align-items: center;
+    gap: 9px;
+    padding: 5px 0;
+    margin: 0;
+    border-top: 1px solid var(--score-past-line);
+    color: var(--score-ink);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.settings-overview .settings-field input {
+    min-height: 44px;
+    padding-inline: 6px;
+    border-color: var(--score-past-line);
+    background: var(--score-previous);
+    color: var(--score-ink);
+    text-align: center;
+    font-size: 16px;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+.settings-overview .settings-example {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--score-record);
+}
+.settings-example strong { color: var(--score-record-accent); font-weight: 850; }
+
+.settings-overview button {
+    min-height: 44px;
+    height: auto;
+    padding: 8px 11px;
+    margin-top: 9px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 850;
+    border-radius: var(--radius-sm);
+}
+.settings-overview .secondary-button { color: var(--score-petrol-ink); }
+.settings-management .secondary-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--score-hero-chip);
+    border-color: transparent;
+    color: var(--score-hero-ink);
+}
+.settings-overview .primary-button { background: var(--score-petrol-ink); color: var(--surface); }
+.settings-overview :is(button, input):focus-visible {
+    outline: 2px solid var(--score-petrol-ink);
+    outline-offset: 2px;
+}
+.settings-overview :is(button, input):disabled { opacity: .65; cursor: default; }
+
+@media (hover: hover) {
+    .settings-management .secondary-button:hover { background: var(--surface); }
+    .settings-overview .primary-button:not(:disabled):hover { filter: brightness(.92); }
+}
