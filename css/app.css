@@ -1699,7 +1699,7 @@ p{
     color:var(--warning);
 }
 
-/* Inicio: weekly scoreboard */
+/* Shared scoreboard and statistics typography and color tokens */
 @font-face {
     font-family: Nunito Scoreboard;
     src: url("../assets/nunito-latin-wght-normal.woff2") format("woff2");
@@ -1708,7 +1708,8 @@ p{
     font-display: swap;
 }
 
-.competition-box {
+.competition-box,
+.stats-overview {
     --score-ink: #24333d;
     --score-note: #54616b;
     --score-track: #edf0f1;
@@ -1730,6 +1731,9 @@ p{
     --score-petrol-ink: #20576d;
     font-family: Nunito Scoreboard, ui-rounded, system-ui, sans-serif;
     color: var(--score-ink);
+}
+
+.competition-box {
     border: 1px solid var(--border);
     padding: 11px;
     background: var(--surface);
@@ -1961,7 +1965,8 @@ p{
 .competition-record strong { text-align: right; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
 @media (prefers-color-scheme: dark) {
-    .competition-box {
+    .competition-box,
+    .stats-overview {
         --score-ink: #f0f3f3;
         --score-note: #b7c2c8;
         --score-track: #343b40;
@@ -1982,48 +1987,6 @@ p{
         --score-petrol-well: #273f4d;
         --score-petrol-ink: #a7deee;
     }
-}
-
-.stats-summary{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-}
-
-.stats-summary div{
-    background:var(--surface);
-    flex:1;
-    padding:16px;
-    border-radius:var(--radius-md);
-    text-align:center;
-    border:1px solid var(--border);
-
-    box-shadow:0 6px 16px rgba(0,0,0,.04); /* 👈 nuevo */
-}
-
-.stats-bars .bar-row{
-    margin-bottom:12px;
-}
-
-.bar{
-    height:8px;
-    background:var(--surface-muted);
-    border-radius:var(--radius-pill);
-    overflow:hidden;
-}
-
-.bar div{
-    width:0%;
-    height:100%;
-    background:var(--primary);
-    transition:width .6s ease;
-}
-
-.stats-row{
-    display:flex;
-    justify-content:space-between;
-    padding:10px 0;
-    border-bottom:1px solid var(--border);
 }
 
 /* ===========================
@@ -2111,145 +2074,185 @@ main {
 .history-list,
 .competition-box,
 .recent-list,
-.today-task,
-.stats-wins-card,
-.stats-list,
-.stats-person-card {
+.today-task {
     border-radius: var(--radius-xl);
 }
 
-.stats-wins-card,
-.stats-list,
-.stats-person-card {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: 0 2px 8px rgba(31, 41, 55, .04);
+/* Estadísticas */
+header .stats-page-title {
+    font-family: Nunito Scoreboard, ui-rounded, system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -.025em;
 }
 
-.stats-wins-card {
-    padding: 16px;
-}
-
-.stats-winner-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-    font-size: 14px;
-}
-
-.stats-winner-label--elena,
-.stats-person-card--elena h3 {
-    color: var(--elena);
-}
-
-.stats-winner-label--tomas,
-.stats-person-card--tomas h3 {
-    color: var(--tomas);
-}
-
-.stats-winner-track {
-    height: 9px;
-    overflow: hidden;
-    margin-bottom: 14px;
-    border-radius: var(--radius-pill);
-    background: var(--surface-muted);
-}
-
-.stats-winner-row:last-child .stats-winner-track {
-    margin-bottom: 0;
-}
-
-.stats-winner-fill {
-    height: 100%;
-    border-radius: inherit;
-    transition: width .4s ease;
-}
-
-.stats-winner-fill--elena {
-    background: var(--elena);
-}
-
-.stats-winner-fill--tomas {
-    background: var(--tomas);
-}
-
-.stats-winner-badge {
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.stats-winner-badge--elena {
-    color: var(--elena);
-}
-
-.stats-winner-badge--tomas {
-    color: var(--tomas);
-}
-
-.stats-winner-badge--tie,
-.stats-empty {
-    color: var(--text-secondary);
-    font-size: 13px;
-}
-
-.stats-list {
-    padding: 4px 14px;
-}
-
-.stats-row {
-    gap: 12px;
-    align-items: center;
-    min-height: 44px;
-    font-size: 14px;
+.stats-overview {
+    display: grid;
+    gap: 16px;
     line-height: 1.4;
 }
 
-.stats-row span:first-child {
+.stats-card {
     min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: 0 3px 12px rgb(31 41 55 / .05);
 }
 
-.stats-person-grid {
+.stats-card--wins { padding: 10px; }
+.stats-wins-hero { padding: 15px 13px; }
+.stats-wins-hero .competition-lead { font-size: clamp(21px, 6.4vw, 28px); }
+.stats-wins-hero .competition-eyebrow { margin-bottom: 5px; }
+.stats-hero-icon {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    place-items: center;
+    width: clamp(35px, 11vw, 47px);
+    aspect-ratio: 1;
+    border-radius: 13px;
+    background: var(--score-hero-chip);
+    color: var(--score-hero-note);
+}
+.stats-hero-icon svg { width: 66%; height: 66%; }
+
+.stats-wins-card {
+    display: grid;
     gap: 12px;
+    padding: 12px 5px 6px;
 }
 
-.stats-person-card {
-    padding: 16px;
-    border-top: 3px solid var(--primary);
+.stats-tone--elena {
+    --stats-fill: var(--score-coral);
+    --stats-tint: var(--score-coral-well);
+    --stats-accent: var(--score-coral-ink);
+}
+.stats-tone--tomas {
+    --stats-fill: var(--score-petrol);
+    --stats-tint: var(--score-petrol-well);
+    --stats-accent: var(--score-petrol-ink);
 }
 
-.stats-person-card--elena {
-    border-top-color: var(--elena);
-}
-
-.stats-person-card--tomas {
-    border-top-color: var(--tomas);
-}
-
-.stats-person-card h3 {
-    margin: 0 0 10px;
+.stats-winner-label,
+.stats-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 15px;
-    letter-spacing: 0;
-    text-transform: none;
+    font-weight: 850;
+}
+.stats-winner-label {
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+.stats-avatar {
+    display: grid;
+    flex: 0 0 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--stats-tint);
+    color: var(--stats-accent);
+    font-size: 13px;
+    font-weight: 850;
+}
+.stats-winner-count {
+    color: var(--stats-accent);
+    font-size: 29px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 950;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+.stats-winner-track {
+    overflow: hidden;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--score-track);
+}
+.stats-winner-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--stats-fill);
 }
 
-.stats-person-card .stats-list {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
+.stats-card--details { padding: 13px 14px 6px; }
+.stats-heading {
+    margin: 0 0 4px;
+    color: var(--score-ink);
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -.025em;
+    line-height: 1.16;
+}
+.stats-subtitle {
+    margin: 0 0 4px;
+    color: var(--score-note);
+    font-size: 12px;
+    font-weight: 700;
+}
+.stats-list { list-style: none; }
+.stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+.stats-row + .stats-row { border-top: 1px solid var(--border); }
+.stats-row > span { min-width: 0; overflow-wrap: anywhere; }
+.stats-winner-badge {
+    max-width: 50%;
+    padding: 3px 9px;
+    background: var(--stats-tint, var(--score-previous));
+    color: var(--stats-accent, var(--score-note));
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 850;
+    text-align: center;
+}
+.stats-task-list .stats-row { justify-content: initial; }
+.stats-task-rank {
+    display: grid;
+    flex: 0 0 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--stats-tint, var(--score-previous));
+    color: var(--stats-accent, var(--score-note));
+    font-size: 11px;
+    font-weight: 850;
+}
+.stats-task-name { flex: 1; }
+.stats-task-count {
+    min-width: 2ch;
+    padding-left: 4px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 950;
+    text-align: right;
 }
 
-.stats-empty {
-    margin: 0;
+.stats-by-person > .stats-heading { margin: 1px 0 8px; padding-inline: 2px; }
+.stats-person-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stats-person-card { padding: 9px 10px 3px; }
+.stats-person-title {
+    margin: 0 -3px 3px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--stats-tint);
+    color: var(--stats-accent);
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .stats-winner-fill {
-        transition: none;
-    }
+.stats-person-title .stats-avatar {
+    flex-basis: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--surface);
 }
+.stats-person-card .stats-task-rank { display: none; }
+.stats-person-card .stats-row { font-size: 13px; }
+.stats-empty { padding: 4px 0 10px; color: var(--score-note); font-size: 13px; }
 
 
 /* Category colors: shared by Register, Home and History icons. */
