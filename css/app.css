@@ -1991,6 +1991,61 @@ p{
     main:has(> .competition-section) .today-task { min-height: 52px; padding-block: 10px; }
 }
 
+/* Let the scoreboard breathe where the visible screen has room. Keep the
+   scheduled rows at a minimum of 52px across these mobile widths. */
+@media (min-width: 351px) {
+    .competition-box {
+        --scoreboard-room: clamp(0px, calc((100svh - 640px) * .98), 25px);
+    }
+
+    .competition-hero {
+        padding-block: calc(9px + var(--scoreboard-room) * .50);
+    }
+
+    .competition-lead { font-size: clamp(21px, 6vw, 28px); }
+    .competition-trophy { width: clamp(30px, 10vw, 44px); }
+
+    .competition-scores {
+        padding-block: calc(9px + var(--scoreboard-room) * .30);
+        row-gap: calc(5px + var(--scoreboard-room) * .22);
+    }
+
+    .competition-avatar {
+        --avatar-size: calc(24px + var(--scoreboard-room) * .12);
+        flex-basis: var(--avatar-size);
+        height: var(--avatar-size);
+    }
+
+    .competition-name { font-size: 15px; }
+    .competition-score { font-size: clamp(20px, 5.8vw, 26px); }
+    .competition-bar { height: 9px; }
+
+    .competition-previous { padding-block: calc(5px + var(--scoreboard-room) * .13); }
+    .competition-record { padding-block: calc(5px + var(--scoreboard-room) * .13); }
+
+    @media (max-width: 480px) {
+        main:has(> .competition-section) { padding-top: 10px; }
+        .home-section.competition-section { margin-bottom: 8px; }
+        main:has(> .competition-section) .today-section { padding-top: 9px; }
+        main:has(> .competition-section) .today-section-heading { margin-bottom: 6px; }
+    }
+
+    @media (max-width: 480px) and (min-height: 641px) {
+        .competition-hero { padding-block: calc(12px + var(--scoreboard-room) * .50); }
+        main:has(> .competition-section) { padding-top: 8px; }
+        .home-section.competition-section { margin-bottom: 6px; }
+        main:has(> .competition-section) .today-section { padding-top: 8px; }
+        main:has(> .competition-section) .today-section-heading { margin-bottom: 5px; }
+        main:has(> .competition-section) .today-task { min-height: 52px; padding-block: 11px; }
+    }
+
+    @media (max-width: 480px) and (max-height: 640px) {
+        .competition-box { --scoreboard-room: clamp(0px, calc((100svh - 600px) * .38), 11px); }
+        main:has(> .competition-section) { padding-top: 8px; }
+        .home-section.competition-section { margin-bottom: 6px; }
+    }
+}
+
 @media (prefers-color-scheme: dark) {
     .competition-box,
     .stats-overview {
