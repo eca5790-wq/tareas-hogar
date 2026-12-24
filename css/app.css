@@ -2167,6 +2167,12 @@ main {
 }
 
 .today-section .today-task {
+    width: 100%;
+    gap: 10px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
     min-height: 58px;
     margin: 0;
     padding: 13px 14px;
@@ -2186,6 +2192,50 @@ main {
     box-shadow: none;
     transform: none;
 }
+
+.today-section .today-task:focus-visible {
+    outline-offset: -2px;
+}
+
+.today-section .today-task[aria-disabled="true"] {
+    cursor: default;
+    background: var(--surface);
+}
+
+.today-section .today-task[data-saving] {
+    background: var(--surface-muted);
+}
+
+.today-task .task-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.today-task .today-points,
+.today-task-status {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.today-task-status {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.today-task-status:empty {
+    display: none;
+}
+
+.today-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 
 /* ===========================
    CONFIRM DIALOG

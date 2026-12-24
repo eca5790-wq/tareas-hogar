@@ -1,5 +1,5 @@
 import { APP } from "../js/config.js";
-import { getHomeData, getRegisterScreen, registerTask, deleteHistory } from "../js/api.js";
+import { getHomeData, getRegisterScreen, registerTask, deleteHistory, clearCache } from "../js/api.js";
 import { renderNavbar } from "../components/navbar.js";
 import { navigate, getCurrentPage } from "../js/router.js";
 import { showToast } from "../components/toast.js";
@@ -12,6 +12,7 @@ const HOME_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 let home = createEmptyHome();
 let homeLoadRequest = 0;
+let pendingTodayId = null;
 
 function createEmptyHome() {
   return {
@@ -109,10 +110,18 @@ function saveHomeCache(user, data) {
   }
 }
 
-export async function loadHome() {
+export async function loadHome({ keepRendered = false } = {}) {
   const user = APP.currentUser;
   const requestId = ++homeLoadRequest;
-  const cachedHome = readHomeCache(user);
+  // Mantén la tarjeta y el marcador tal como estaban hasta recibir la respuesta
+  // del registro, incluso si se cambia de perfil o se vuelve a Inicio.
+  if (pendingTodayId !== null) {
+    render();
+    initEvents();
+    return;
+  }
+
+  const cachedHome = keepRendered ? null : readHomeCache(user);
 
   if (cachedHome) {
     home = cachedHome;
@@ -123,19 +132,20 @@ export async function loadHome() {
   try {
     const freshData = await getHomeData(user);
 
-    if (requestId !== homeLoadRequest || user !== APP.currentUser || getCurrentPage() !== "home") {
+    if (pendingTodayId !== null || requestId !== homeLoadRequest ||
+        user !== APP.currentUser || getCurrentPage() !== "home") {
       return;
     }
 
     const freshHome = normalizeHomeData(freshData);
     const dataChanged =
-      !cachedHome || JSON.stringify(home) !== JSON.stringify(freshHome);
+      (!cachedHome && !keepRendered) || JSON.stringify(home) !== JSON.stringify(freshHome);
 
     home = freshHome;
     saveHomeCache(user, home);
 
     if (dataChanged) {
-      if (cachedHome && document.querySelector(".competition-box")) {
+      if ((cachedHome || keepRendered) && document.querySelector(".competition-box")) {
         // Actualiza solo las zonas que cambian; evita reconstruir toda la Home.
         updateRenderedHome();
       } else {
@@ -146,11 +156,12 @@ export async function loadHome() {
   } catch (error) {
     console.error("No se pudo cargar Inicio:", error);
 
-    if (requestId !== homeLoadRequest || user !== APP.currentUser || getCurrentPage() !== "home") {
+    if (pendingTodayId !== null || requestId !== homeLoadRequest ||
+        user !== APP.currentUser || getCurrentPage() !== "home") {
       return;
     }
 
-    if (!cachedHome) {
+    if (!cachedHome && !keepRendered) {
       home = createEmptyHome();
       render();
       initEvents();
@@ -194,13 +205,17 @@ function render() {
   `;
 
   renderNavbar("home");
+  showTodayPending();
 }
 
 function updateRenderedHome() {
   updateCompetitionDOM();
 
   const todayList = document.querySelector(".today-list");
-  if (todayList) todayList.innerHTML = renderTodayItems();
+  if (todayList) {
+    todayList.innerHTML = renderTodayItems();
+    showTodayPending();
+  }
 
   const recentList = document.querySelector(".recent-list");
   if (recentList) recentList.innerHTML = renderRecentItems();
@@ -377,91 +392,110 @@ function initEvents() {
   });
 }
 
-function handleTodayClick(event) {
-  const card = event.target.closest(".today-task");
-  if (!card || card.dataset.pending === "true") return;
-
-  const id = card.dataset.id;
-  const taskData = home.today.find(task => String(task.id) === id);
-
-  if (!taskData) return;
-
-  card.dataset.pending = "true";
-
-  card.style.transition = "all .3s ease";
-  card.style.transform = "scale(0.96)";
-  card.style.opacity = "0.6";
-
-  setTimeout(() => {
-    card.style.transform = "translateX(20px)";
-    card.style.opacity = "0";
-  }, 120);
-
-  setTimeout(() => {
-    home.today = home.today.filter(task => String(task.id) !== id);
-
-    const newItem = {
-      id: "tmp-" + Date.now(),
-      nombre: taskData.nombre || "",
-      usuario: APP.currentUser,
-      fecha: new Date().toISOString(),
-      puntos: taskData.puntos || 0,
-      categoriaId: taskData.categoriaId
-    };
-
-    home.recent.unshift(newItem);
-    home.recent = home.recent.slice(0, 5);
-
-    const pointsEarned = Number(taskData.puntosTotales ?? taskData.puntos) || 0;
-
-    if (APP.currentUser === "Elena") {
-      home.week.Elena += pointsEarned;
-      home.weekDetails.earned.Elena += pointsEarned;
-    } else {
-      home.week["Tomás"] += pointsEarned;
-      home.weekDetails.earned["Tomás"] += pointsEarned;
-    }
-
-    saveHomeCache(APP.currentUser, home);
-    updateRenderedHome();
-  }, 300);
-
-  const registration = registerTask(id, APP.currentUser, formatLocalDate(new Date()));
-
-  showToast("Tarea registrada", {
-    actionLabel: "Deshacer",
-    duration: 5000,
-    onAction: () => undoRegistration(registration)
+function showTodayPending() {
+  document.querySelectorAll(".today-task").forEach(card => {
+    const saving = card.dataset.id === pendingTodayId;
+    card.setAttribute("aria-disabled", String(pendingTodayId !== null));
+    card.toggleAttribute("data-saving", saving);
+    card.querySelector(".today-points").hidden = saving;
+    card.querySelector(".today-task-status").textContent = saving ? "Guardando…" : "";
   });
 
-  registration.catch(error => {
-    console.error(error);
-    showToast("Error al guardar");
-    loadHome();
-  });
+  const status = document.querySelector(".today-announcement");
+  const announcement = pendingTodayId === null ? "" : "Guardando tarea…";
+  if (status && status.textContent !== announcement) status.textContent = announcement;
 }
 
-async function undoRegistration(registrationPromise) {
+async function handleTodayClick(event) {
+  const card = event.target.closest(".today-task");
+  // En Inicio solo se envía un registro a la vez, aunque se vuelva a pintar la lista.
+  if (!card || pendingTodayId !== null) return;
+
+  const id = card.dataset.id;
+  const task = home.today.find(item => String(item.id) === id);
+  if (!task) return;
+
+  const user = APP.currentUser;
+  const now = new Date();
+  pendingTodayId = id;
+  showTodayPending();
+
   try {
-
-    const result = await registrationPromise;
-
-    if (!result || result.success === false || !result.historyId) {
-      showToast("No se pudo deshacer.");
-      return;
+    const result = await registerTask(id, user, formatLocalDate(now));
+    if (result?.success !== true) {
+      throw new Error(result?.error || "No se confirmó el registro");
     }
 
-    await deleteHistory(result.historyId);
+    pendingTodayId = null;
+    const points = result.points == null ? NaN : Number(result.points);
+    const historyId = result.historyId;
 
-    showToast("Registro deshecho");
+    if (getCurrentPage() === "home") {
+      home.today = home.today.filter(item => String(item.id) !== id);
 
-    loadHome();
+      // Una carga de Inicio puede haber incluido el registro mientras se guardaba.
+      // Si ya está en pantalla, no se vuelve a contar.
+      if (historyId && Number.isFinite(points) &&
+          !home.recent.some(item => String(item.id) === String(historyId))) {
+        home.recent = [{
+          id: historyId,
+          nombre: task.nombre || "",
+          usuario: user,
+          fecha: now.toISOString(),
+          puntos: points,
+          categoriaId: task.categoriaId
+        }, ...home.recent].slice(0, 5);
+        home.week[user] += points;
+        home.weekDetails.earned[user] += points;
+      }
 
+      updateRenderedHome();
+    }
+
+    showToast(
+      Number.isFinite(points) ? `Tarea registrada · +${points} pts` : "Tarea registrada",
+      {
+        actionLabel: historyId ? "Deshacer" : "",
+        duration: 5000,
+        onAction: historyId ? () => undoRegistration(historyId) : null
+      }
+    );
+    refreshHomeAfterHistoryChange({ saveRendered: Boolean(historyId) && Number.isFinite(points) });
   } catch (error) {
+    console.error("No se pudo confirmar el registro:", error);
+    pendingTodayId = null;
+    if (getCurrentPage() === "home") showTodayPending();
+    showToast("No se pudo confirmar el guardado");
+    // La petición pudo llegar al servidor aunque no llegara la respuesta.
+    clearCache();
+    refreshHomeAfterHistoryChange();
+  }
+}
 
+function refreshHomeAfterHistoryChange({ saveRendered = false } = {}) {
+  try {
+    for (const user of Object.keys(home.week)) localStorage.removeItem(homeCacheKey(user));
+  } catch (error) {
+    console.warn("No se pudo borrar la caché de Inicio:", error);
+  }
+
+  if (getCurrentPage() === "home") {
+    if (saveRendered) saveHomeCache(APP.currentUser, home);
+    void loadHome({ keepRendered: true });
+  }
+}
+
+async function undoRegistration(historyId) {
+  try {
+    const result = await deleteHistory(historyId);
+    if (result?.success !== true) {
+      throw new Error(result?.error || "No se pudo deshacer el registro");
+    }
+    showToast("Registro deshecho");
+    refreshHomeAfterHistoryChange();
+  } catch (error) {
     console.error("No se pudo deshacer el registro:", error);
     showToast("No se pudo deshacer.");
-
   }
 }
 
@@ -482,6 +516,7 @@ function todaySection() {
         </div>
       </div>
 
+      <div class="today-announcement" role="status"></div>
       <div class="today-list">
         ${renderTodayItems()}
       </div>
@@ -495,15 +530,22 @@ function renderTodayItems() {
   return home.today.map(task => {
     const icon = CATEGORY_ICONS[task.categoriaId] || "category";
     return `
-      <article class="today-task" data-id="${task.id}">
-        <div class="task-name">
-          <span class="material-symbols-rounded task-icon today-task-icon">${icon}</span>
-          ${task.nombre}
-        </div>
-        <div class="today-points">${task.puntos} pts</div>
-      </article>
+      <button type="button" class="today-task" data-id="${escapeHTML(task.id)}">
+        <span class="task-name">
+          <span class="material-symbols-rounded task-icon today-task-icon" aria-hidden="true">${icon}</span>
+          <span>${escapeHTML(task.nombre)}</span>
+        </span>
+        <span class="today-points">${Number(task.puntos) || 0} pts</span>
+        <span class="today-task-status"></span>
+      </button>
     `;
   }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
 }
 
 function handleRecentClick(event) {
@@ -575,10 +617,10 @@ function renderRecentItems() {
     const icon = CATEGORY_ICONS[item.categoriaId] || "category";
     const personClass = item.usuario === "Elena" ? "elena" : "tomas";
     return `
-      <div class="recent-item" data-id="${item.id}">
+      <div class="recent-item" data-id="${escapeHTML(item.id)}">
         <span class="material-symbols-rounded recent-person-icon recent-person-icon--${personClass}" aria-hidden="true">${icon}</span>
         <div class="recent-info">
-          <div class="task-name">${item.nombre}</div>
+          <div class="task-name">${escapeHTML(item.nombre)}</div>
           <div class="task-subtitle"><span class="recent-person recent-person--${personClass}">${item.usuario}</span> · ${relativeDate(item.fecha)}</div>
         </div>
         <div class="task-points">${item.puntos} pts</div>
