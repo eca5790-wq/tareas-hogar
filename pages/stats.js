@@ -17,14 +17,16 @@ export async function loadStats() {
 
 function render() {
   document.getElementById("header").innerHTML = `
-    <h2>Estadísticas</h2>
+    <h2 class="stats-page-title">Estadísticas</h2>
   `;
 
   document.getElementById("content").innerHTML = `
-    ${weeklyWinners()}
-    ${weeklyHistory()}
-    ${topTasks()}
-    ${topTasksByPerson()}
+    <div class="stats-overview">
+      ${weeklyWinners()}
+      ${weeklyHistory()}
+      ${topTasks()}
+      ${topTasksByPerson()}
+    </div>
   `;
 
   renderNavbar("stats");
@@ -39,9 +41,18 @@ function weeklyWinners() {
   const maxWins = Math.max(elena, tomas, 1);
 
   return `
-    <section class="home-section">
-      <div class="section-title">Semanas ganadas</div>
-
+    <section class="stats-card stats-card--wins" aria-labelledby="stats-wins-title">
+      <div class="competition-hero stats-wins-hero">
+        <div>
+          <p class="competition-eyebrow">Marcador histórico</p>
+          <h3 id="stats-wins-title" class="competition-lead">Semanas ganadas</h3>
+        </div>
+        <span class="stats-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M4 19.5h16M5.5 15.5v-3m4.3 3V9m4.4 6.5V5.5m4.3 10v-5" />
+          </svg>
+        </span>
+      </div>
       <div class="stats-wins-card">
         ${winnerBar("Elena", elena, maxWins, "elena")}
         ${winnerBar("Tomás", tomas, maxWins, "tomas")}
@@ -54,15 +65,18 @@ function winnerBar(name, count, max, person) {
   const width = count ? Math.max(4, Math.round((count / max) * 100)) : 0;
 
   return `
-    <div class="stats-winner-row">
-      <div class="stats-winner-label stats-winner-label--${person}">
-        <span>${name}</span>
-        <strong>${count}</strong>
+    <div class="stats-winner-row stats-tone--${person}">
+      <div class="stats-winner-label">
+        <span class="stats-identity">
+          <span class="stats-avatar" aria-hidden="true">${name[0]}</span>
+          ${name}
+        </span>
+        <strong class="stats-winner-count">${count}</strong>
       </div>
 
       <div class="stats-winner-track">
         <div
-          class="stats-winner-fill stats-winner-fill--${person}"
+          class="stats-winner-fill"
           style="width:${width}%"
           role="progressbar"
           aria-label="Semanas ganadas por ${name}"
@@ -80,17 +94,16 @@ function weeklyHistory() {
   if (!Array.isArray(weeks) || !weeks.length) return "";
 
   return `
-    <section class="home-section">
-      <div class="section-title">Últimas semanas</div>
-
-      <div class="stats-list">
+    <section class="stats-card stats-card--details" aria-labelledby="stats-history-title">
+      <h3 id="stats-history-title" class="stats-heading">Últimas semanas</h3>
+      <ul class="stats-list" role="list">
         ${weeks.map(week => `
-          <div class="stats-row">
+          <li class="stats-row">
             <span>${escapeHTML(formatWeekRange(week.week))}</span>
             ${winnerBadge(week.winner)}
-          </div>
+          </li>
         `).join("")}
-      </div>
+      </ul>
     </section>
   `;
 }
@@ -102,7 +115,7 @@ function winnerBadge(winner) {
 
   const person = winner === "Elena" ? "elena" : "tomas";
 
-  return `<span class="stats-winner-badge stats-winner-badge--${person}">${escapeHTML(winner)}</span>`;
+  return `<span class="stats-winner-badge stats-tone--${person}">${escapeHTML(winner)}</span>`;
 }
 
 function formatWeekRange(value) {
@@ -146,17 +159,10 @@ function topTasks() {
   if (!Array.isArray(tasks) || !tasks.length) return "";
 
   return `
-    <section class="home-section">
-      <div class="section-title">Tareas más realizadas · entre los dos</div>
-
-      <div class="stats-list">
-        ${tasks.map(task => `
-          <div class="stats-row">
-            <span>${escapeHTML(task.nombre)}</span>
-            <strong>${Number(task.count) || 0}</strong>
-          </div>
-        `).join("")}
-      </div>
+    <section class="stats-card stats-card--details" aria-labelledby="stats-task-title">
+      <h3 id="stats-task-title" class="stats-heading">Tareas más realizadas</h3>
+      <p class="stats-subtitle">Entre los dos</p>
+      ${taskList(tasks)}
     </section>
   `;
 }
@@ -166,8 +172,8 @@ function topTasksByPerson() {
   if (!byPerson) return "";
 
   return `
-    <section class="home-section">
-      <div class="section-title">Lo que más hace cada uno</div>
+    <section class="stats-by-person" aria-labelledby="stats-person-title">
+      <h3 id="stats-person-title" class="stats-heading">Lo que más hace cada uno</h3>
 
       <div class="stats-person-grid">
         ${personTasks("Elena", byPerson.Elena, "elena")}
@@ -181,26 +187,29 @@ function personTasks(name, tasks, person) {
   const safeTasks = Array.isArray(tasks) ? tasks : [];
 
   return `
-    <div class="stats-person-card stats-person-card--${person}">
-      <h3>
+    <div class="stats-card stats-person-card stats-tone--${person}">
+      <h4 class="stats-identity stats-person-title">
+        <span class="stats-avatar" aria-hidden="true">${name[0]}</span>
         ${name}
-      </h3>
-
-      ${
-        safeTasks.length
-          ? `<div class="stats-list">
-              ${safeTasks.map(task => `
-                <div class="stats-row">
-                  <span>${escapeHTML(task.nombre)}</span>
-                  <strong>${Number(task.count) || 0}</strong>
-                </div>
-              `).join("")}
-            </div>`
-          : `<p class="stats-empty">
-              Aún no hay tareas registradas.
-            </p>`
-      }
+      </h4>
+      ${safeTasks.length
+        ? taskList(safeTasks)
+        : `<p class="stats-empty">Aún no hay tareas registradas.</p>`}
     </div>
+  `;
+}
+
+function taskList(tasks) {
+  return `
+    <ol class="stats-list stats-task-list" role="list">
+      ${tasks.map((task, index) => `
+        <li class="stats-row">
+          <span class="stats-task-rank" aria-hidden="true">${index + 1}</span>
+          <span class="stats-task-name">${escapeHTML(task.nombre)}</span>
+          <strong class="stats-task-count">${Number(task.count) || 0}</strong>
+        </li>
+      `).join("")}
+    </ol>
   `;
 }
 
