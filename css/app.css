@@ -1928,13 +1928,13 @@ p{
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 8px;
-    padding: calc(5px + var(--scoreboard-lift) * .075) 8px;
+    padding: calc(5px + var(--scoreboard-lift) * .075 - var(--carryover-font-room, 0px)) 8px;
     border: 1px solid var(--score-past-line);
     border-radius: 13px;
     background: var(--score-previous);
 }
 
-.competition-support-title, .competition-record-label h3 { font-size: 13px; font-weight: 850; }
+.competition-support-title, .competition-record-label h3 { font-size: 14px; font-weight: 850; }
 .competition-carryover-note { flex-basis: 100%; color: var(--score-note); font-size: 11px; }
 
 .competition-carryover-scores {
@@ -1957,7 +1957,7 @@ p{
 .competition-carryover--elena dd { color: var(--score-coral-ink); }
 .competition-carryover--tomas dd { color: var(--score-petrol-ink); }
 .competition-carryover-scores dt { font-size: 12px; font-weight: 600; }
-.competition-carryover-scores dd { margin: 0; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.competition-carryover-scores dd { margin: 0; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .competition-carryover-scores dd span { font-size: 10px; font-weight: 500; color: var(--score-note); }
 
 .competition-record {
@@ -1981,8 +1981,8 @@ p{
     .competition-eyebrow { flex-basis: 100%; margin: 0; }
     .competition-margin { margin-top: 0; }
     .competition-previous, .competition-record { line-height: 1.22; }
+    .competition-previous { --carryover-font-room: .609375px; }
     .competition-record { gap: 5px; }
-    .competition-record-label h3 { font-size: 12px; }
     main:has(> .competition-section) .today-section { padding-top: 11px; }
     main:has(> .competition-section) .today-section-heading { margin-bottom: 8px; }
 }
@@ -2023,7 +2023,7 @@ p{
     .competition-score { font-size: clamp(20px, 5.8vw, 26px); }
     .competition-bar { height: 9px; }
 
-    .competition-previous { padding-block: calc(5px + var(--scoreboard-room) * .13 + var(--scoreboard-lift) * .075); }
+    .competition-previous { padding-block: calc(5px + var(--scoreboard-room) * .13 + var(--scoreboard-lift) * .075 - var(--carryover-font-room, 0px)); }
     .competition-record { padding-block: calc(5px + var(--scoreboard-room) * .13 + var(--scoreboard-lift) * .075); }
 
     @media (max-width: 480px) {
