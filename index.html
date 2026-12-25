@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&icon_names=home,add_circle,bar_chart,settings,delete,arrow_back,arrow_forward,restaurant,weekend,bed,bathtub,local_laundry_service,cleaning_services,shopping_cart,pets,category,expand_more,workspace_premium,event_available,search,radio_button_unchecked,chevron_right,add,check,close&display=swap" rel="stylesheet">
-    <meta name="tareas-hogar-release" content="20261225-3">
+    <meta name="tareas-hogar-release" content="20261225-4">
     <script>
         // One version for the stylesheet and the whole ES module graph.
         const release = document.querySelector('meta[name="tareas-hogar-release"]').content;
@@ -27,8 +27,8 @@
         const version = /^\d{13}$/.test(refresh || "") ? `${release}.${refresh}` : release;
         const withVersion = path => `${path}?v=${version}`;
         const modules = [
-            "components/dialog.js", "components/navbar.js", "components/taskItem.js", "components/toast.js",
-            "js/api.js", "js/app.js", "js/config.js", "js/constants.js", "js/router.js", "js/ui.js",
+            "components/dialog.js", "components/navbar.js", "components/taskItem.js", "components/toast.js", "components/weekly-summary.js",
+            "js/api.js", "js/app.js", "js/config.js", "js/constants.js", "js/registration-feedback.js", "js/router.js", "js/ui.js", "js/week.js",
             "pages/category-selector.js", "pages/history.js", "pages/home.js", "pages/register.js",
             "pages/schedule-editor.js", "pages/settings.js", "pages/stats.js", "pages/task-detail.js", "pages/tasks.js"
         ];
@@ -51,6 +51,8 @@
         <main id="content"></main>
         <nav id="navbar"></nav>
     </div>
+
+    <div id="toast-announcement" class="feedback-sr-only" role="status" aria-atomic="true"></div>
 
     <script type="module">
         import "./js/app.js";

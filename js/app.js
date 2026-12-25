@@ -1,10 +1,20 @@
 import { loadHome } from "../pages/home.js";
+import { checkWeeklySummary } from "../components/weekly-summary.js";
 
 async function start() {
 
     try {
 
-        await loadHome();
+        const home = await loadHome();
+        void checkWeeklySummary(home);
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") void checkWeeklySummary();
+        });
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) void checkWeeklySummary();
+        });
+        window.addEventListener("online", () => void checkWeeklySummary());
 
     } catch (error) {
 
