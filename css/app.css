@@ -56,41 +56,39 @@
 
 }
 
-/* Basic dark theme: core surfaces/text only, component-level light colors are untouched. */
-@media (prefers-color-scheme: dark){
-
-    :root{
-
-        --background:#15191C;
-        --surface:#1E2327;
-        --surface-muted:#262C31;
-        --hover-bg:#262C31;
-
-        --primary:#7FA8B8;
-
-        --elena:#E0897A;
-        --elena-soft:#3A2B28;
-        --tomas:#7FAFC4;
-        --tomas-soft:#223138;
-
-        --text-primary:#F3F4F6;
-        --text-secondary:#9CA3AF;
-
-        --border:#2E343A;
-
-        --danger-soft:#3A1F20;
-        --success-soft:#133023;
-
-        --nav-active-bg:#262C31;
-        --switch-off-bg:#3A4046;
-        --record-gradient-1:#1E2327;
-        --record-gradient-2:#262C31;
-
-        --today-panel-bg:#192327;
-        --today-panel-border:#273238;
-
+/* Tema nocturno: superficies petróleo, identidades coral y azul, y dorado para los logros. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --background: #15191c;
+        --surface: #1c292f;
+        --surface-muted: #253a43;
+        --hover-bg: #243740;
+        --primary: #a4dcec;
+        --text-primary: #f0f5f4;
+        --text-secondary: #b6c8ce;
+        --border: #354d57;
+        --nav-active-bg: #263f4b;
+        --today-panel-bg: #17282f;
+        --today-panel-border: #304851;
+        --elena: #ffb09d;
+        --elena-soft: #472f30;
+        --tomas: #a4dcec;
+        --tomas-soft: #253c48;
+        --danger: #ff9e96;
+        --danger-dark: #e9847c;
+        --danger-soft: #492d30;
+        --success: #7bd8a8;
+        --success-soft: #1d392e;
+        --warning: #ffd490;
+        --switch-off-bg: #526771;
+        --record-gradient-1: #1c292f;
+        --record-gradient-2: #253a43;
+        --dark-on-accent: #132b35;
+        --dark-control-border: #708e9b;
+        --dark-gold-ink: #ffda9b;
+        --dark-gold-well: #3c3026;
     }
-
 }
 
 /* ===========================
@@ -2056,25 +2054,25 @@ p{
     .competition-box,
     .stats-overview,
     .settings-overview {
-        --score-ink: #f0f3f3;
-        --score-note: #b7c2c8;
-        --score-track: #343b40;
-        --score-previous: #262e32;
-        --score-past-line: #3c474e;
-        --score-record: #372f29;
-        --score-record-accent: #f7d199;
-        --score-hero-ink: #edf6f6;
-        --score-hero-note: #d4e7eb;
-        --score-hero-a: #294653;
-        --score-hero-b: #263740;
-        --score-hero-chip: #23333c;
-        --score-hero-orbit: #466470;
-        --score-coral: #ef947e;
-        --score-coral-well: #51352f;
-        --score-coral-ink: #ffc0ad;
-        --score-petrol: #72b1c6;
-        --score-petrol-well: #273f4d;
-        --score-petrol-ink: #a7deee;
+        --score-ink: var(--text-primary);
+        --score-note: var(--text-secondary);
+        --score-track: #354952;
+        --score-previous: #23363e;
+        --score-past-line: var(--border);
+        --score-record: var(--dark-gold-well);
+        --score-record-accent: var(--dark-gold-ink);
+        --score-hero-ink: #f3fbfa;
+        --score-hero-note: #c3e6ee;
+        --score-hero-a: #214c5f;
+        --score-hero-b: #232f3a;
+        --score-hero-chip: #192f3b;
+        --score-hero-orbit: #6e9fae;
+        --score-coral: #f19782;
+        --score-coral-well: var(--elena-soft);
+        --score-coral-ink: var(--elena);
+        --score-petrol: #77bdd1;
+        --score-petrol-well: var(--tomas-soft);
+        --score-petrol-ink: var(--tomas);
     }
 }
 
@@ -2916,4 +2914,89 @@ main:has(> .settings-overview) { padding-top: 15px; }
 @media (hover: hover) {
     .settings-management .secondary-button:hover { background: var(--surface); }
     .settings-overview .primary-button:not(:disabled):hover { filter: brightness(.92); }
+}
+
+/* Acabados y controles del tema nocturno. */
+@media (prefers-color-scheme: dark) {
+    header .home-title,
+    header:has(.register-profile) h2,
+    .register-category-name,
+    .register-quick .section-title,
+    #navbar .nav-item small {
+        font-family: Nunito Scoreboard, ui-rounded, system-ui, sans-serif;
+        font-weight: 800;
+    }
+
+    .competition-box,
+    .stats-card,
+    .settings-overview .settings-group {
+        box-shadow: 0 3px 12px rgb(0 0 0 / .18);
+    }
+
+    .competition-hero::before,
+    .settings-management-inner::before { opacity: .28; }
+
+    .competition-trophy {
+        color: #54321c;
+        background: linear-gradient(145deg, #ffe5a8, #eab760);
+        border-color: #fff0c2;
+        box-shadow: 0 4px 0 rgb(14 23 29 / .4);
+    }
+
+    .competition-trophy::after { color: var(--dark-gold-ink); }
+    .competition-badge { background: var(--dark-gold-well); color: var(--dark-gold-ink); }
+    .today-section .today-task:not(.completed) .today-task-icon { color: var(--primary); }
+
+    .register-profile { color: var(--elena); }
+    .register-profile--tomas { color: var(--tomas); }
+    .register-date-input,
+    .register-search-box,
+    .settings-field input,
+    .settings-overview .settings-field input,
+    .dialog input,
+    .weekday-chip:not(.active) { border-color: var(--dark-control-border); }
+
+    .register-search-box {
+        background: var(--surface);
+        border: 1px solid var(--dark-control-border);
+    }
+    .register-search-box:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 1px var(--primary);
+    }
+    .register-search-box .material-symbols-rounded { color: var(--primary); }
+    .register-search-box .search-input { color: var(--text-primary); }
+    .register-search-box .search-input::placeholder { color: var(--text-secondary); opacity: 1; }
+    .register-search-box .search-input:focus-visible { outline: none; }
+    .register-category-summary { color: var(--text-primary); }
+    .register-category-summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+    .register-category[open] > summary { background: var(--hover-bg); }
+    .register-category .register-category-summary .category-icon {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 9px;
+        background: var(--tomas-soft);
+        color: var(--tomas);
+    }
+    .register-category .category-icon:is(.category-color-2, .category-color-6, .category-color-8) {
+        background: var(--elena-soft);
+        color: var(--elena);
+    }
+    .register-category .category-icon:is(.category-color-1, .category-color-7) {
+        background: var(--dark-gold-well);
+        color: var(--dark-gold-ink);
+    }
+    .register-category-chevron { color: var(--text-secondary); }
+
+    .settings-overview .settings-example { color: #e7cba9; }
+    .settings-management .secondary-button { border-color: var(--dark-control-border); }
+    .primary-button,
+    .profile-button,
+    .weekday-chip.active,
+    .settings-overview .primary-button { color: var(--dark-on-accent); }
+    .confirm-dialog-delete { color: #381c1b; }
+    .confirm-dialog-overlay,
+    .dialog-overlay { background: rgb(6 12 16 / .72); }
 }
