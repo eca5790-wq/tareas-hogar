@@ -5,6 +5,8 @@ import { navigate, getCurrentPage } from "../js/router.js";
 import { showToast } from "../components/toast.js";
 import { openConfirmDialog } from "../components/dialog.js";
 import { CATEGORY_ICONS } from "../js/constants.js";
+import { countPoints, ledAfterRegistration, registeredPointsLabel } from "../js/registration-feedback.js";
+import { competitionWeek } from "../js/week.js";
 
 
 const HOME_CACHE_PREFIX = "tareas-hogar-home-v1:";
@@ -153,6 +155,7 @@ export async function loadHome({ keepRendered = false } = {}) {
         initEvents();
       }
     }
+    return freshData;
   } catch (error) {
     console.error("No se pudo cargar Inicio:", error);
 
@@ -167,9 +170,11 @@ export async function loadHome({ keepRendered = false } = {}) {
       initEvents();
       showToast("No se pudo cargar Inicio");
     }
+  } finally {
+    if (requestId === homeLoadRequest && user === APP.currentUser && getCurrentPage() === "home") {
+      prefetchRegisterScreen(user);
+    }
   }
-
-  prefetchRegisterScreen(user);
 }
 
 // Registrar es la acción más frecuente: adelantamos su carga para que, al
@@ -405,11 +410,12 @@ async function handleTodayClick(event) {
 
   const user = APP.currentUser;
   const now = new Date();
+  const date = formatLocalDate(now);
   pendingTodayId = id;
   showTodayPending();
 
   try {
-    const result = await registerTask(id, user, formatLocalDate(now));
+    const result = await registerTask(id, user, date);
     if (result?.success !== true) {
       throw new Error(result?.error || "No se confirmó el registro");
     }
@@ -417,6 +423,7 @@ async function handleTodayClick(event) {
     pendingTodayId = null;
     const points = result.points == null ? NaN : Number(result.points);
     const historyId = result.historyId;
+    let scoreBefore;
 
     if (getCurrentPage() === "home") {
       home.today = home.today.filter(item => String(item.id) !== id);
@@ -433,22 +440,36 @@ async function handleTodayClick(event) {
           puntos: points,
           categoriaId: task.categoriaId
         }, ...home.recent].slice(0, 5);
+        scoreBefore = home.week[user];
         home.week[user] += points;
         home.weekDetails.earned[user] += points;
       }
 
       updateRenderedHome();
+      if (Number.isFinite(scoreBefore) && home.weekDetails.weekStart === competitionWeek().start) {
+        const row = user === "Elena" ? "elena" : "tomas";
+        const score = document.querySelector(`.competition-row--${row} .competition-score`)?.firstChild;
+        if (score?.nodeType === Node.TEXT_NODE) countPoints(score, scoreBefore, home.week[user]);
+      }
     }
 
-    showToast(
-      Number.isFinite(points) ? `Tarea registrada · +${points} pts` : "Tarea registrada",
+    const feedback = showToast(
+      Number.isFinite(points) ? `Tarea registrada · ${registeredPointsLabel(points)}` : "Tarea registrada",
       {
+        points,
+        person: user,
         actionLabel: historyId ? "Deshacer" : "",
         duration: 5000,
         onAction: historyId ? () => undoRegistration(historyId) : null
       }
     );
-    refreshHomeAfterHistoryChange({ saveRendered: Boolean(historyId) && Number.isFinite(points) });
+    const freshHome = refreshHomeAfterHistoryChange({ saveRendered: Boolean(historyId) && Number.isFinite(points) });
+    if (freshHome && historyId && points > 0) {
+      void freshHome.then(data => {
+        if (APP.currentUser === user && getCurrentPage() === "home" &&
+            ledAfterRegistration(data, { user, id: historyId, points, date })) feedback.celebrate();
+      });
+    }
   } catch (error) {
     console.error("No se pudo confirmar el registro:", error);
     pendingTodayId = null;
@@ -469,7 +490,7 @@ function refreshHomeAfterHistoryChange({ saveRendered = false } = {}) {
 
   if (getCurrentPage() === "home") {
     if (saveRendered) saveHomeCache(APP.currentUser, home);
-    void loadHome({ keepRendered: true });
+    return loadHome({ keepRendered: true });
   }
 }
 

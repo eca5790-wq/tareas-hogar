@@ -1,9 +1,10 @@
 import { renderNavbar } from "../components/navbar.js";
-import { registerTask, getRegisterScreen, deleteHistory } from "../js/api.js";
+import { registerTask, getHomeData, getRegisterScreen, deleteHistory } from "../js/api.js";
 import { APP } from "../js/config.js";
 import { showToast } from "../components/toast.js";
 import { CATEGORY_ICONS } from "../js/constants.js";
 import { getCurrentPage } from "../js/router.js";
+import { ledAfterRegistration, registeredPointsLabel } from "../js/registration-feedback.js";
 
 function categoryColorClass(categoryId) {
   const id = Number(categoryId);
@@ -320,22 +321,25 @@ async function handleTaskClick(event) {
   if (!item || pendingTaskIds.has(item.dataset.id)) return;
 
   const id = item.dataset.id;
+  const user = APP.currentUser;
   setTaskPending(id, true);
 
   try {
     const date = document.getElementById("registerDate")?.value;
-    const result = await registerTask(id, APP.currentUser, date);
+    const result = await registerTask(id, user, date);
 
     if (!result || result.success === false) {
       throw new Error(result?.error || "No se pudo registrar la tarea");
     }
 
-    const points = Number(result.points);
-    showToast(
+    const points = result.points == null ? NaN : Number(result.points);
+    const feedback = showToast(
       Number.isFinite(points)
-        ? `Tarea registrada · +${points} pts`
+        ? `Tarea registrada · ${registeredPointsLabel(points)}`
         : "Tarea registrada",
       {
+        points,
+        person: user,
         actionLabel: result.historyId ? "Deshacer" : "",
         duration: 5000,
         onAction: result.historyId
@@ -343,6 +347,12 @@ async function handleTaskClick(event) {
           : null
       }
     );
+    if (result.success === true && result.historyId && points > 0 && APP.currentUser === user && getCurrentPage() === "register") {
+      void getHomeData(user).then(data => {
+        if (APP.currentUser === user && getCurrentPage() === "register" &&
+            ledAfterRegistration(data, { user, id: result.historyId, points, date })) feedback.celebrate();
+      }).catch(() => { /* The confirmed registration still gets its normal feedback. */ });
+    }
   } catch (error) {
     console.error(error);
     showToast("Error al guardar");
