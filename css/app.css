@@ -39,6 +39,7 @@
     --gold-3:#8F5F0C;
     --gold-hair:rgba(198,152,58,.45);
     --gold-edge:#D9A63C;
+    --gold-shadow:0.5px 0 0 rgba(94,64,10,.55), -0.5px 0 0 rgba(94,64,10,.55), 0 0.5px 0 rgba(94,64,10,.55), 0 -0.5px 0 rgba(94,64,10,.55);
     --danger:#EF4444;
     --danger-dark:#B91C1C;
     --danger-soft:#FEF2F2;
@@ -93,6 +94,7 @@
         --gold-3: #B8862C;
         --gold-hair: rgba(224,183,96,.42);
         --gold-edge: #EFC868;
+        --gold-shadow: none;
         --switch-off-bg: #526771;
         --record-gradient-1: #1c292f;
         --record-gradient-2: #253a43;
@@ -3675,6 +3677,7 @@ main:has(> .settings-overview) { padding-top: 15px; }
     white-space:nowrap;
 }
 .competition-record-mark{
+    align-self:center;
     color:var(--gold-edge);
     font-size:13px;
     line-height:1;
@@ -3692,6 +3695,9 @@ main:has(> .settings-overview) { padding-top: 15px; }
     text-transform:uppercase;
     color:var(--score-note);
     white-space:nowrap;
+}
+.competition-record .competition-carryover-scores{
+    margin-left:auto;
 }
 .competition-record-label span{
     font-size:10px;
@@ -3733,4 +3739,11 @@ main:has(> .settings-overview) { padding-top: 15px; }
     font-size:9px;
     line-height:1.25;
     white-space:nowrap;
+}
+
+
+/* Filo oscuro sutil en el texto dorado (solo claro; en oscuro el token es none). */
+.points-bonus,
+.rising-extra{
+    text-shadow: var(--gold-shadow, none);
 }
