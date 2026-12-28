@@ -3816,3 +3816,41 @@ main:has(> .settings-overview) { padding-top: 15px; }
         color:#F2D492;
     }
 }
+
+/* Los extras en columna recta a la derecha, igual en las dos listas. */
+.today-points{
+    display:grid;
+    grid-template-columns:auto 44px;
+    align-items:baseline;
+    column-gap:6px;
+    justify-items:end;
+}
+.today-points > .points-bonus{ justify-self:end; }
+.rising-points{
+    display:grid;
+    grid-template-columns:auto auto 76px;
+    align-items:baseline;
+    column-gap:5px;
+    justify-items:end;
+}
+.rising-points > .rising-extra{ justify-self:end; }
+
+/* El nombre ocupa el hueco y los puntos quedan pegados al borde derecho. */
+.rising-task{
+    justify-content:flex-start;
+    padding-right:28px;
+}
+.rising-task-text{ flex:1 1 auto; }
+.rising-points,
+.rising-status{ flex:0 0 auto; }
+.today-section .today-task{ justify-content:flex-start; }
+.today-task .task-name{ flex:1 1 auto; }
+.today-task .today-points,
+.today-task-status{ flex:0 0 auto; }
+
+/* Sin contenido no ocupa sitio: el chip queda en el borde de la tarjeta. */
+.rising-status:empty,
+.today-task-status:empty{ display:none; }
+
+/* Aire entre las pastillas y el bloque de hoy, ahora que van seguidos. */
+.competition-section + .today-section{ margin-top:12px; }
