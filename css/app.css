@@ -3551,7 +3551,7 @@ main:has(> .settings-overview) { padding-top: 15px; }
 }
 .competition-previous{
     display:flex;
-    flex-wrap:nowrap;
+    flex-wrap:wrap;
     align-items:baseline;
     gap:2px 6px;
     background:none;
@@ -3662,8 +3662,17 @@ main:has(> .settings-overview) { padding-top: 15px; }
     font-weight:500;
     color:var(--score-note);
 }
-.competition-carryover-note{
-    display:none;
+.competition-carryover-note,
+.competition-record-note{
+    flex-basis:100%;
+    order:9;
+    margin:2px 0 0;
+    font-size:9px;
+    font-weight:500;
+    line-height:1.2;
+    color:var(--score-note);
+    opacity:.9;
+    white-space:nowrap;
 }
 .competition-record-mark{
     color:var(--gold-edge);
@@ -3704,4 +3713,24 @@ main:has(> .settings-overview) { padding-top: 15px; }
     font-size:9px;
     font-weight:500;
     color:var(--score-note);
+}
+
+/* Las dos pastillas: titulo y valor arriba, aclaracion corta debajo. */
+.competition-previous,
+.competition-record{
+    flex-wrap:wrap;
+    align-items:baseline;
+    row-gap:0;
+}
+.competition-record-label{
+    flex:1 1 auto;
+    min-width:0;
+}
+.competition-carryover-note,
+.competition-record-note{
+    flex:0 0 100%;
+    margin:2px 0 0;
+    font-size:9px;
+    line-height:1.25;
+    white-space:nowrap;
 }
