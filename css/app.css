@@ -33,6 +33,12 @@
 
     --success:#22C55E;
     --warning:#F59E0B;
+    --bonus-ink:#8A6A2F;
+    --gold-1:#F8D26A;
+    --gold-2:#CE9527;
+    --gold-3:#8F5F0C;
+    --gold-hair:rgba(198,152,58,.45);
+    --gold-edge:#D9A63C;
     --danger:#EF4444;
     --danger-dark:#B91C1C;
     --danger-soft:#FEF2F2;
@@ -81,6 +87,12 @@
         --success: #7bd8a8;
         --success-soft: #1d392e;
         --warning: #ffd490;
+        --bonus-ink: #d9b475;
+        --gold-1: #FFE08F;
+        --gold-2: #E9BC57;
+        --gold-3: #B8862C;
+        --gold-hair: rgba(224,183,96,.42);
+        --gold-edge: #EFC868;
         --switch-off-bg: #526771;
         --record-gradient-1: #1c292f;
         --record-gradient-2: #253a43;
@@ -3260,4 +3272,193 @@ main:has(> .settings-overview) { padding-top: 15px; }
         --summary-button-ink: #132b35;
     }
     .weekly-summary::backdrop { background: rgb(6 12 16 / .74); }
+}
+
+
+/* ===========================
+   PUNTOS EXTRA
+=========================== */
+
+/* El extra, en oro: degradado vertical claro-oscuro-claro sobre el texto, que
+   es lo que da la lectura de metal sin meter imágenes ni sombras pesadas. */
+.points-bonus{
+    margin-left:6px;
+    padding-left:7px;
+    box-shadow:inset 1px 0 0 var(--border);
+    font-size:11.5px;
+    font-weight:800;
+    vertical-align:middle;
+    color:var(--gold-2);
+    background-image:linear-gradient(180deg,var(--gold-1) 0%,var(--gold-2) 52%,var(--gold-3) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.18));
+}
+
+/* ===========================
+   SUBEN DE PUNTOS
+   Misma tarjeta, misma fila y mismos puntos que «Te toca hoy»: el bloque
+   no inventa color propio. Lo único que lo distingue es el título y el
+   extra en latón al lado de los puntos.
+=========================== */
+
+.rising-note{
+    margin:-4px 2px 12px;
+    font-size:12.5px;
+    color:var(--text-secondary);
+}
+
+.rising-list{
+    display:grid;
+    gap:10px;
+}
+
+.rising-task{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    width:100%;
+    padding:16px 18px 16px 21px;
+    border:none;
+    border-radius:var(--radius-xl);
+    background:var(--surface);
+    color:var(--text-primary);
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+    box-shadow:
+        inset 0 0 0 1px var(--gold-hair),
+        inset 3px 0 0 var(--gold-edge);
+    transition:transform .18s ease, box-shadow .18s ease;
+}
+
+.rising-task:hover{
+    transform:translateY(-2px);
+    box-shadow:
+        0 10px 24px rgba(0,0,0,.06),
+        inset 0 0 0 1px var(--gold-hair),
+        inset 3px 0 0 var(--gold-edge);
+}
+
+.rising-task[aria-disabled="true"]{
+    opacity:.6;
+    pointer-events:none;
+}
+
+.rising-task-text{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+}
+
+.rising-task .task-name{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+}
+
+.rising-task-icon{
+    color:var(--text-secondary);
+    opacity:.75;
+}
+
+.rising-task-name{
+    font-size:14.5px;
+    font-weight:600;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.rising-task-when{
+    padding-left:26px;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--text-secondary);
+}
+
+.rising-points{
+    display:flex;
+    align-items:baseline;
+    gap:5px;
+    white-space:nowrap;
+}
+
+.rising-points strong{
+    font-size:15px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    color:var(--primary);
+}
+
+.rising-points > span{
+    font-size:11.5px;
+    color:var(--text-secondary);
+}
+
+.rising-extra{
+    margin-left:2px;
+    font-size:11.5px;
+    font-weight:800;
+    color:var(--gold-2);
+    background-image:linear-gradient(180deg,var(--gold-1) 0%,var(--gold-2) 52%,var(--gold-3) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.18));
+}
+
+@media (prefers-color-scheme: dark){
+    .points-bonus,
+    .rising-extra{
+        filter:drop-shadow(0 1px 0 rgba(0,0,0,.45));
+    }
+}
+
+.rising-status{
+    font-size:11px;
+    color:var(--text-secondary);
+}
+
+/* Fila de la ficha de tarea que se enciende y apaga. */
+.setting-row--switch{
+    cursor:pointer;
+}
+
+/* Cabecera del bloque, con la opción de ocultarlo esa semana. */
+.rising-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+
+.rising-heading .section-title{
+    margin:0 0 10px;
+}
+
+.rising-heading .material-symbols-rounded{
+    color:var(--text-secondary);
+}
+
+.rising-hide{
+    flex:none;
+    padding:2px 0;
+    border:none;
+    background:none;
+    color:var(--text-secondary);
+    font:inherit;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.rising-hide:hover{
+    color:var(--text-primary);
+    text-decoration:underline;
+    text-underline-offset:3px;
 }
