@@ -289,6 +289,7 @@ function competitionSection() {
       <div class="competition-box" data-scoreboard="${escapeHTML(signature)}">
         ${competitionContents()}
       </div>
+      ${competitionExtras()}
     </section>
   `;
 }
@@ -329,6 +330,20 @@ function competitionContents() {
     <div class="competition-scores">
       ${rankedPeople.map(person => competitionRow(person, scale, leader)).join("")}
     </div>
+  `;
+}
+
+// Modulo suplementario: semana pasada y record, por debajo y sin quitar protagonismo.
+function competitionExtras() {
+  const people = [
+    { name: "Elena", personClass: "elena" },
+    { name: "Tomás", personClass: "tomas" }
+  ];
+  const withCarryover = people.filter(({ name }) => home.weekDetails.carryover[name] > 0);
+
+  if (!withCarryover.length && !home.record) return "";
+
+  return `
     <div class="competition-extras">
       ${withCarryover.length ? `
         <div class="competition-previous">
@@ -372,11 +387,11 @@ function recordMini() {
   return `
     <div class="competition-record">
       <span class="competition-record-mark" aria-hidden="true">✦</span>
-      <div class="competition-record-label">
-        <h3>Récord semanal</h3>
-        <span>${escapeHTML(home.record.user)} · Últimos 3 meses</span>
+      <div class="competition-record-label" title="Récord de los últimos 3 meses">
+        <h3>Récord</h3>
+        <span>${escapeHTML(home.record.user)}</span>
       </div>
-      <strong>${escapeHTML(formatPoints(home.record.points))} <span>pts</span></strong>
+      <strong>${escapeHTML(formatPoints(home.record.points))}</strong>
     </div>
   `;
 }
@@ -596,7 +611,6 @@ function risingSection() {
         </div>
         <button type="button" class="rising-hide" id="hideRising">Ocultar</button>
       </div>
-      <p class="rising-note">Cuanto más tiempo llevan sin hacerse, más valen.</p>
       <div class="rising-list">
         ${items}
       </div>
