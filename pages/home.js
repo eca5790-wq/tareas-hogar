@@ -385,13 +385,15 @@ function competitionRow({ name, personClass }, scale, leader) {
 function recordMini() {
   if (!home.record) return "";
   return `
-    <div class="competition-record">
+    <div class="competition-record" title="Récord de los últimos 3 meses">
       <span class="competition-record-mark" aria-hidden="true">✦</span>
-      <div class="competition-record-label" title="Récord de los últimos 3 meses">
-        <h3>Récord</h3>
-        <span>${escapeHTML(home.record.user)}</span>
-      </div>
-      <strong>${escapeHTML(formatPoints(home.record.points))}</strong>
+      <h3 class="competition-support-title">Récord</h3>
+      <dl class="competition-carryover-scores">
+        <div>
+          <dt>${escapeHTML(home.record.user)}</dt>
+          <dd>${escapeHTML(formatPoints(home.record.points))}</dd>
+        </div>
+      </dl>
       <p class="competition-record-note">De todas las semanas</p>
     </div>
   `;
