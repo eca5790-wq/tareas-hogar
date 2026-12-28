@@ -3745,7 +3745,7 @@ main:has(> .settings-overview) { padding-top: 15px; }
 /* Pastillas con mas aire: siguen siendo pastillas, no tarjetas. */
 .competition-extras{
     gap:9px;
-    margin:11px 2px 0;
+    margin:10px 2px 0;
 }
 .competition-previous,
 .competition-record{
@@ -3853,4 +3853,11 @@ main:has(> .settings-overview) { padding-top: 15px; }
 .today-task-status:empty{ display:none; }
 
 /* Aire entre las pastillas y el bloque de hoy, ahora que van seguidos. */
-.competition-section + .today-section{ margin-top:12px; }
+.competition-section + .today-section{ margin-top:28px; }
+
+/* Ritmo vertical: mismo hueco entre modulos y mismo hueco bajo cada titulo. */
+main:has(> .competition-section) .today-section-heading{ margin-bottom:9px; }
+.rising-heading{ margin-bottom:10px; }
+.home-section > .section-title{ margin-bottom:10px; }
+.recent-list{ margin-top:0; }
+.history-link{ margin-top:9px; }
