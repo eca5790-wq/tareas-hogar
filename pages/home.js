@@ -373,13 +373,7 @@ function initEvents() {
     .querySelector(".today-list")
     ?.addEventListener("click", handleTodayClick);
 
-  document
-    .querySelector(".rising-list")
-    ?.addEventListener("click", handleRisingClick);
-
-  document
-    .getElementById("hideRising")
-    ?.addEventListener("click", hideRising);
+  bindRisingEvents();
 
   document
     .querySelector(".recent-list")
@@ -556,7 +550,25 @@ function pointsBadge(task) {
 
 function risingSection() {
   const items = risingItems();
-  if (!items || risingHiddenThisWeek()) return "";
+  if (!items) return "";
+
+  if (risingHiddenThisWeek()) {
+    const total = Array.isArray(home.rising) ? home.rising.length : 0;
+    const shown = Math.min(total, 3);
+    const label = shown === 1
+      ? "1 tarea con puntos extra"
+      : `${shown} tareas con puntos extra`;
+
+    return `
+      <section class="home-section rising-section rising-section--collapsed">
+        <button type="button" class="rising-expand" id="showRising">
+          <span class="material-symbols-rounded rising-expand-icon" aria-hidden="true">trending_up</span>
+          <span class="rising-expand-text">${label}</span>
+          <span class="material-symbols-rounded rising-expand-caret" aria-hidden="true">expand_more</span>
+        </button>
+      </section>
+    `;
+  }
 
   return `
     <section class="home-section rising-section" aria-labelledby="risingTitle">
@@ -584,15 +596,42 @@ function risingHiddenThisWeek() {
   }
 }
 
-function hideRising() {
+function setRisingCollapsed(collapsed) {
   try {
-    localStorage.setItem(RISING_HIDDEN_KEY, competitionWeek().start);
+    if (collapsed) {
+      localStorage.setItem(RISING_HIDDEN_KEY, competitionWeek().start);
+    } else {
+      localStorage.removeItem(RISING_HIDDEN_KEY);
+    }
   } catch (error) {
-    console.warn("No se pudo guardar el bloque oculto:", error);
+    console.warn("No se pudo guardar el estado del bloque:", error);
   }
+}
 
-  document.querySelector(".rising-section")?.remove();
-  showToast("No vuelve hasta la semana que viene");
+function refreshRising() {
+  const host = document.querySelector(".rising-section");
+  if (!host) return;
+
+  host.outerHTML = risingSection();
+  bindRisingEvents();
+}
+
+function hideRising() {
+  setRisingCollapsed(true);
+  refreshRising();
+}
+
+function showRising() {
+  setRisingCollapsed(false);
+  refreshRising();
+}
+
+function bindRisingEvents() {
+  bindRisingEvents();
+
+  document
+    .getElementById("showRising")
+    ?.addEventListener("click", showRising);
 }
 
 function risingItems() {
