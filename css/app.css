@@ -3745,7 +3745,10 @@ main:has(> .settings-overview) { padding-top: 15px; }
 /* Pastillas con mas aire: siguen siendo pastillas, no tarjetas. */
 .competition-extras{
     gap:9px;
-    margin:10px 2px 0;
+    margin:10px -8px -8px;
+    padding:9px 8px 8px;
+    border-top:1px solid var(--border);
+    border-radius:0 0 15px 15px;
 }
 .competition-previous,
 .competition-record{
