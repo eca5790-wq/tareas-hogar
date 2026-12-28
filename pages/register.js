@@ -292,11 +292,16 @@ function escapeHTML(value) {
 function renderTask(task) {
   const id = String(task.id);
   const isPending = pendingTaskIds.has(id);
+  const total = Number(task.puntosTotales ?? task.puntos) || 0;
+  const bonus = Number(task.bonus) || 0;
+  const bonusChip = bonus > 0 ? `<span class="points-bonus">+${bonus} extra</span>` : "";
+  const bonusClass = bonus > 0 ? " register-task-button--bonus" : "";
+
   return `
-    <button type="button" class="task-item register-task-button" data-id="${escapeHTML(id)}" aria-disabled="${isPending}">
+    <button type="button" class="task-item register-task-button${bonusClass}" data-id="${escapeHTML(id)}" aria-disabled="${isPending}">
       <span class="task-name">${escapeHTML(task.nombre || "Tarea")}</span>
       <span class="task-points">
-        <span class="task-points-value" ${isPending ? "hidden" : ""}>+${Number(task.puntos) || 0}</span>
+        <span class="task-points-value" ${isPending ? "hidden" : ""}>+${total}${bonusChip}</span>
         <span class="register-task-status" role="status">${isPending ? "Guardando…" : ""}</span>
       </span>
     </button>

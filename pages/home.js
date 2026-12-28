@@ -10,6 +10,7 @@ import { competitionWeek } from "../js/week.js";
 
 
 const HOME_CACHE_PREFIX = "tareas-hogar-home-v1:";
+const RISING_HIDDEN_KEY = "tareas-hogar-rising-hidden-v1";
 const HOME_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 let home = createEmptyHome();
@@ -19,6 +20,7 @@ let pendingTodayId = null;
 function createEmptyHome() {
   return {
     today: [],
+    rising: [],
     week: { Elena: 0, "Tomás": 0 },
     weekDetails: {
       carryover: { Elena: 0, "Tomás": 0 },
@@ -45,6 +47,7 @@ function normalizeHomeData(data) {
 
   return {
     today: Array.isArray(data.today) ? data.today : empty.today,
+    rising: Array.isArray(data.rising) ? data.rising : empty.rising,
     week: {
       Elena: Number(data.week?.Elena) || 0,
       "Tomás": Number(data.week?.["Tomás"]) || 0
@@ -205,6 +208,7 @@ function render() {
 
   document.getElementById("content").innerHTML = `
     ${competitionSection()}
+    ${risingSection()}
     ${todaySection()}
     ${recentSection()}
   `;
@@ -221,6 +225,9 @@ function updateRenderedHome() {
     todayList.innerHTML = renderTodayItems();
     showTodayPending();
   }
+
+  const risingList = document.querySelector(".rising-list");
+  if (risingList) risingList.innerHTML = risingItems();
 
   const recentList = document.querySelector(".recent-list");
   if (recentList) recentList.innerHTML = renderRecentItems();
@@ -367,6 +374,14 @@ function initEvents() {
     ?.addEventListener("click", handleTodayClick);
 
   document
+    .querySelector(".rising-list")
+    ?.addEventListener("click", handleRisingClick);
+
+  document
+    .getElementById("hideRising")
+    ?.addEventListener("click", hideRising);
+
+  document
     .querySelector(".recent-list")
     ?.addEventListener("click", handleRecentClick);
 
@@ -386,12 +401,14 @@ function initEvents() {
 }
 
 function showTodayPending() {
-  document.querySelectorAll(".today-task").forEach(card => {
+  document.querySelectorAll(".today-task, .rising-task").forEach(card => {
     const saving = card.dataset.id === pendingTodayId;
     card.setAttribute("aria-disabled", String(pendingTodayId !== null));
     card.toggleAttribute("data-saving", saving);
-    card.querySelector(".today-points").hidden = saving;
-    card.querySelector(".today-task-status").textContent = saving ? "Guardando…" : "";
+    const points = card.querySelector("[data-points]");
+    if (points) points.hidden = saving;
+    const status = card.querySelector("[data-status]");
+    if (status) status.textContent = saving ? "Guardando…" : "";
   });
 
   const status = document.querySelector(".today-announcement");
@@ -404,8 +421,20 @@ async function handleTodayClick(event) {
   // En Inicio solo se envía un registro a la vez, aunque se vuelva a pintar la lista.
   if (!card || pendingTodayId !== null) return;
 
+  await registerFromCard(card);
+}
+
+async function handleRisingClick(event) {
+  const card = event.target.closest(".rising-task");
+  if (!card || pendingTodayId !== null) return;
+
+  await registerFromCard(card);
+}
+
+async function registerFromCard(card) {
   const id = card.dataset.id;
-  const task = home.today.find(item => String(item.id) === id);
+  const task = home.today.find(item => String(item.id) === id) ||
+    home.rising.find(item => String(item.id) === id);
   if (!task) return;
 
   const user = APP.currentUser;
@@ -427,6 +456,7 @@ async function handleTodayClick(event) {
 
     if (getCurrentPage() === "home") {
       home.today = home.today.filter(item => String(item.id) !== id);
+      home.rising = home.rising.filter(item => String(item.id) !== id);
 
       // Una carga de Inicio puede haber incluido el registro mientras se guardaba.
       // Si ya está en pantalla, no se vuelve a contar.
@@ -515,6 +545,99 @@ function formatLocalDate(date) {
   return `${year}-${month}-${day}`;
 }
 
+// Una tarea con bonus vale más que su ficha: se enseña el total con el extra.
+function pointsBadge(task) {
+  const total = Number(task.puntosTotales ?? task.puntos) || 0;
+  const bonus = Number(task.bonus) || 0;
+  const extra = bonus > 0 ? `<span class="points-bonus">+${formatPoints(bonus)}</span>` : "";
+
+  return `<span class="today-points" data-points>${formatPoints(total)} pts${extra}</span>`;
+}
+
+function risingSection() {
+  const items = risingItems();
+  if (!items || risingHiddenThisWeek()) return "";
+
+  return `
+    <section class="home-section rising-section" aria-labelledby="risingTitle">
+      <div class="rising-heading">
+        <div class="section-title" id="risingTitle">
+          <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+          Suben de puntos
+        </div>
+        <button type="button" class="rising-hide" id="hideRising">Ocultar</button>
+      </div>
+      <p class="rising-note">Cuanto más tiempo llevan sin hacerse, más valen.</p>
+      <div class="rising-list">
+        ${items}
+      </div>
+    </section>
+  `;
+}
+
+// Ocultar el bloque vale solo para la semana en curso y solo en este móvil.
+function risingHiddenThisWeek() {
+  try {
+    return localStorage.getItem(RISING_HIDDEN_KEY) === competitionWeek().start;
+  } catch (error) {
+    return false;
+  }
+}
+
+function hideRising() {
+  try {
+    localStorage.setItem(RISING_HIDDEN_KEY, competitionWeek().start);
+  } catch (error) {
+    console.warn("No se pudo guardar el bloque oculto:", error);
+  }
+
+  document.querySelector(".rising-section")?.remove();
+  showToast("No vuelve hasta la semana que viene");
+}
+
+function risingItems() {
+  if (!Array.isArray(home.rising) || !home.rising.length) return "";
+
+  return home.rising.slice(0, 3).map(task => {
+    const icon = CATEGORY_ICONS[task.categoriaId] || "category";
+    const total = Number(task.puntosTotales ?? task.puntos) || 0;
+    const bonus = Number(task.bonus) || 0;
+    const when = risingWhen(task);
+
+    return `
+      <button type="button" class="rising-task" data-id="${escapeHTML(task.id)}">
+        <span class="rising-task-text">
+          <span class="task-name">
+            <span class="material-symbols-rounded task-icon rising-task-icon" aria-hidden="true">${icon}</span>
+            <span class="rising-task-name">${escapeHTML(task.nombre)}</span>
+          </span>
+          <span class="rising-task-when">${escapeHTML(when)}</span>
+        </span>
+        <span class="rising-points" data-points>
+          <strong>${formatPoints(total)}</strong>
+          <span>pts</span>
+          ${bonus > 0 ? `<span class="rising-extra">+${formatPoints(bonus)} extra</span>` : ""}
+        </span>
+        <span class="rising-status" data-status></span>
+      </button>
+    `;
+  }).join("");
+}
+
+function risingWhen(task) {
+  if (task.tope) return "valor máximo alcanzado";
+
+  const subido = Number(task.bonusSubidoHace);
+  const subeEn = Number(task.bonusSubeEn);
+
+  if (subido === 0) return "subió hoy";
+  if (subido === 1) return "subió ayer";
+  if (!Number.isFinite(subeEn)) return "";
+  if (subeEn === 1) return "sube otro punto mañana";
+
+  return `sube otro punto en ${subeEn} días`;
+}
+
 function todaySection() {
   return `
     <section class="home-section today-section">
@@ -544,8 +667,8 @@ function renderTodayItems() {
           <span class="material-symbols-rounded task-icon today-task-icon" aria-hidden="true">${icon}</span>
           <span>${escapeHTML(task.nombre)}</span>
         </span>
-        <span class="today-points">${Number(task.puntos) || 0} pts</span>
-        <span class="today-task-status"></span>
+        ${pointsBadge(task)}
+        <span class="today-task-status" data-status></span>
       </button>
     `;
   }).join("");

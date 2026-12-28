@@ -41,6 +41,7 @@ export async function loadTaskDetail(task = null) {
             categoria: "",
             programacion: "",
             puntos: 10,
+            bonusEnabled: true,
             activa: true,
             uso: 0,
             ultimaRealizacion: null
@@ -180,6 +181,8 @@ function render() {
                 "points"
             )}
 
+            ${bonusRow(task)}
+
         </section>
 
         <button id="saveTask" class="primary-button">
@@ -230,6 +233,38 @@ function row(title, value, action) {
 
     `;
 
+}
+
+function bonusRow(task) {
+    const bonus = task.bonusEnabled !== false;
+
+    return `
+
+        <label class="setting-row setting-row--switch" for="bonusToggle">
+
+            <div>
+
+                <div class="setting-title">
+                    Bonus por días sin hacer
+                </div>
+
+                <div class="setting-value">
+                    ${bonus ? "Suma puntos extra" : "No suma extra"}
+                </div>
+
+            </div>
+
+            <span class="switch">
+
+                <input id="bonusToggle" type="checkbox" ${bonus ? "checked" : ""}>
+
+                <span class="slider"></span>
+
+            </span>
+
+        </label>
+
+    `;
 }
 
 function taskStats(task) {
@@ -297,6 +332,16 @@ function initEvents() {
                 }
 
             };
+
+        });
+
+    document
+        .getElementById("bonusToggle")
+        ?.addEventListener("change", event => {
+
+            updateCurrentTask("bonusEnabled", event.target.checked);
+
+            render();
 
         });
 
