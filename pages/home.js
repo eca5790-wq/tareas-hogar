@@ -352,7 +352,7 @@ function competitionExtras() {
             ${withCarryover.map(({ name, personClass }) => `
               <div class="competition-carryover--${personClass}">
                 <dt>${name}</dt>
-                <dd>${formatPoints(home.weekDetails.carryover[name])} <span>pts</span></dd>
+                <dd>+${formatPoints(home.weekDetails.carryover[name])} <span>pts</span></dd>
               </div>
             `).join("")}
           </dl>
