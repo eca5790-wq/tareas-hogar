@@ -293,7 +293,6 @@ function competitionSection() {
       <div class="competition-box" data-scoreboard="${escapeHTML(signature)}">
         ${competitionContents()}
       </div>
-      ${competitionExtras()}
     </section>
   `;
 }
@@ -334,6 +333,7 @@ function competitionContents() {
     <div class="competition-scores">
       ${rankedPeople.map(person => competitionRow(person, scale, leader)).join("")}
     </div>
+    ${competitionExtras()}
   `;
 }
 
