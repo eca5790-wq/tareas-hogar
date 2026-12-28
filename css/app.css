@@ -3462,3 +3462,40 @@ main:has(> .settings-overview) { padding-top: 15px; }
     text-decoration:underline;
     text-underline-offset:3px;
 }
+
+/* Bloque plegado: una sola linea que se vuelve a abrir con un toque. */
+.rising-section--collapsed{
+    margin-top:2px;
+}
+.rising-expand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    padding:12px 14px;
+    border:1px solid var(--gold-hair);
+    border-radius:var(--radius-xl);
+    background:var(--surface);
+    color:var(--text-primary);
+    font:inherit;
+    font-size:13px;
+    font-weight:600;
+    text-align:left;
+    cursor:pointer;
+}
+.rising-expand:hover{
+    background:var(--hover-bg);
+}
+.rising-expand-icon{
+    flex:none;
+    font-size:18px;
+    color:var(--gold-edge);
+}
+.rising-expand-text{
+    flex:1;
+}
+.rising-expand-caret{
+    flex:none;
+    font-size:20px;
+    color:var(--text-secondary);
+}
