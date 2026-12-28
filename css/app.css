@@ -3776,7 +3776,7 @@ main:has(> .settings-overview) { padding-top: 15px; }
 }
 .competition-carryover-scores{
     grid-column:1 / -1;
-    grid-row:3;
+    grid-row:2;
     display:flex;
     align-items:baseline;
     justify-content:space-between;
@@ -3793,13 +3793,28 @@ main:has(> .settings-overview) { padding-top: 15px; }
 }
 .competition-carryover-scores dt{ font-size:11px; }
 .competition-carryover-scores dd{ font-size:15px; }
-.competition-carryover-note,
-.competition-record-note{
-    grid-column:2;
-    grid-row:2;
-    margin:1px 0 0;
-    font-size:10px;
-    line-height:1.25;
+.competition-carryover-scores{ margin-top:5px; }
+
+/* El extra como pastilla suave: fondo dorado muy tenue y numero oscuro. */
+.points-bonus,
+.rising-extra{
+    padding:1px 7px;
+    border-radius:999px;
+    background-image:none;
+    background-color:rgba(206,149,39,.13);
+    -webkit-background-clip:border-box;
+    background-clip:border-box;
+    -webkit-text-fill-color:#7A5208;
+    color:#7A5208;
+    box-shadow:none;
+    filter:none;
     white-space:nowrap;
 }
-.competition-carryover-scores{ margin-top:5px; }
+@media (prefers-color-scheme: dark){
+    .points-bonus,
+    .rising-extra{
+        background-color:rgba(233,188,87,.18);
+        -webkit-text-fill-color:#F2D492;
+        color:#F2D492;
+    }
+}
