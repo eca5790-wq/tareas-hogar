@@ -226,7 +226,8 @@ export async function createTask(task) {
   const result = await request("createTask", {
     nombre: task.nombre,
     categoriaId: task.categoriaId,
-    puntos: task.puntos
+    puntos: task.puntos,
+    bonusEnabled: task.bonusEnabled === false ? "false" : "true"
   });
 
   clearCache();
@@ -238,7 +239,8 @@ export async function updateTask(task) {
     id: task.id,
     nombre: task.nombre,
     categoriaId: task.categoriaId,
-    puntos: task.puntos
+    puntos: task.puntos,
+    bonusEnabled: task.bonusEnabled === false ? "false" : "true"
   });
 
   clearCache();
