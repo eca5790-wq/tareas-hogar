@@ -208,8 +208,8 @@ function render() {
 
   document.getElementById("content").innerHTML = `
     ${competitionSection()}
-    ${risingSection()}
     ${todaySection()}
+    ${risingSection()}
     ${recentSection()}
   `;
 
@@ -239,8 +239,12 @@ function updateRenderedHome() {
       bindRisingEvents();
     } else {
       const todayBox = document.querySelector(".today-section");
+      const recentBox = document.querySelector(".recent-section");
       if (todayBox) {
-        todayBox.insertAdjacentHTML("beforebegin", risingSection());
+        todayBox.insertAdjacentHTML("afterend", risingSection());
+        bindRisingEvents();
+      } else if (recentBox) {
+        recentBox.insertAdjacentHTML("beforebegin", risingSection());
         bindRisingEvents();
       }
     }
