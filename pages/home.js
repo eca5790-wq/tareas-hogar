@@ -356,7 +356,7 @@ function competitionExtras() {
               </div>
             `).join("")}
           </dl>
-          <p class="competition-carryover-note">Arrastre ya incluido en el total semanal.</p>
+          <p class="competition-carryover-note">Ya suman esta semana</p>
         </div>
       ` : ""}
       ${recordMini()}
@@ -392,6 +392,7 @@ function recordMini() {
         <span>${escapeHTML(home.record.user)}</span>
       </div>
       <strong>${escapeHTML(formatPoints(home.record.points))}</strong>
+      <p class="competition-record-note">De todas las semanas</p>
     </div>
   `;
 }
