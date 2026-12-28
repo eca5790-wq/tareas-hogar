@@ -3499,3 +3499,209 @@ main:has(> .settings-overview) { padding-top: 15px; }
     font-size:20px;
     color:var(--text-secondary);
 }
+
+/* Récord semanal: informacion secundaria, sin tarjeta ni protagonismo. */
+.competition-record{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    padding:0;
+    border-radius:0;
+    background:none;
+    opacity:.85;
+}
+.competition-record-mark{
+    color:var(--score-note);
+    font-size:10px;
+    line-height:1;
+}
+.competition-record-label{
+    gap:0 4px;
+    flex-wrap:nowrap;
+    min-width:0;
+}
+.competition-record-label h3,
+.competition-record-label span{
+    color:var(--score-note);
+    font-size:10.5px;
+    font-weight:500;
+    line-height:1.3;
+}
+.competition-record strong{
+    color:var(--score-note);
+    font-size:10.5px;
+    font-weight:600;
+    max-width:none;
+}
+.competition-record strong span{
+    font-size:10px;
+    font-weight:500;
+}
+
+/* Modulo suplementario: semana pasada y record, por debajo de la competicion. */
+.competition-extras{
+    margin:10px 2px 0;
+    padding:9px 12px 10px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    background:transparent;
+}
+.competition-previous{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:baseline;
+    gap:2px 6px;
+    background:none;
+    padding:0;
+    border-radius:0;
+    min-width:0;
+}
+.competition-support-title{
+    margin:0;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--score-note);
+}
+.competition-carryover-scores{
+    display:flex;
+    gap:8px;
+    margin:0;
+}
+.competition-carryover-scores dt{
+    font-size:10.5px;
+    font-weight:500;
+    color:var(--score-note);
+}
+.competition-carryover-scores dd{
+    margin:0;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--score-note);
+}
+.competition-carryover-note{
+    flex-basis:100%;
+    margin:0;
+    font-size:10px;
+    font-weight:400;
+    color:var(--score-note);
+    opacity:.85;
+}
+
+/* Punto medio: dos pastillas con su icono, compactas y sin cifras de mas. */
+.competition-extras{
+    margin:10px 2px 0;
+    padding:0;
+    border:none;
+    border-radius:0;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.competition-previous{
+    flex:1.3 1 0;
+}
+.competition-record{
+    flex:1 1 0;
+}
+.competition-previous,
+.competition-record{
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface);
+    opacity:1;
+}
+.competition-previous::before{
+    content:"\21BA";
+    font-family:inherit;
+    font-size:12px;
+    line-height:1;
+    color:var(--score-note);
+    flex:none;
+}
+.competition-support-title{
+    margin:0;
+    flex:none;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--score-note);
+    white-space:nowrap;
+}
+.competition-carryover-scores{
+    display:flex;
+    gap:5px;
+    margin:0 0 0 auto;
+    white-space:nowrap;
+    min-width:0;
+}
+.competition-carryover-scores dt{
+    font-size:10px;
+    font-weight:500;
+    color:var(--score-note);
+}
+.competition-carryover-scores dd{
+    margin:0;
+    font-size:13px;
+    font-weight:800;
+    color:var(--text-primary);
+    font-variant-numeric:tabular-nums;
+}
+.competition-carryover-scores dd span{
+    display:none;
+    font-size:9px;
+    font-weight:500;
+    color:var(--score-note);
+}
+.competition-carryover-note{
+    display:none;
+}
+.competition-record-mark{
+    color:var(--gold-edge);
+    font-size:13px;
+    line-height:1;
+    flex:none;
+}
+.competition-record-label{
+    gap:0 4px;
+    flex-wrap:nowrap;
+    min-width:0;
+}
+.competition-record-label h3{
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--score-note);
+    white-space:nowrap;
+}
+.competition-record-label span{
+    font-size:10px;
+    font-weight:500;
+    color:var(--score-note);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.competition-record strong{
+    margin-left:auto;
+    flex:none;
+    font-size:13px;
+    font-weight:800;
+    color:var(--text-primary);
+    font-variant-numeric:tabular-nums;
+}
+.competition-record strong span{
+    font-size:9px;
+    font-weight:500;
+    color:var(--score-note);
+}
