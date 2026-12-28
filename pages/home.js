@@ -226,8 +226,25 @@ function updateRenderedHome() {
     showTodayPending();
   }
 
-  const risingList = document.querySelector(".rising-list");
-  if (risingList) risingList.innerHTML = risingItems();
+  // El bloque puede no existir todavía si los datos llegaron después del primer pintado.
+  if (risingSection()) {
+    const risingHost = document.querySelector(".rising-section");
+    if (risingHost) {
+      if (risingHiddenThisWeek()) {
+        risingHost.outerHTML = risingSection();
+      } else {
+        const risingList = risingHost.querySelector(".rising-list");
+        if (risingList) risingList.innerHTML = risingItems();
+      }
+      bindRisingEvents();
+    } else {
+      const todayBox = document.querySelector(".today-section");
+      if (todayBox) {
+        todayBox.insertAdjacentHTML("beforebegin", risingSection());
+        bindRisingEvents();
+      }
+    }
+  }
 
   const recentList = document.querySelector(".recent-list");
   if (recentList) recentList.innerHTML = renderRecentItems();
