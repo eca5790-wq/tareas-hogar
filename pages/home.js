@@ -644,7 +644,13 @@ function showRising() {
 }
 
 function bindRisingEvents() {
-  bindRisingEvents();
+  document
+    .querySelector(".rising-list")
+    ?.addEventListener("click", handleRisingClick);
+
+  document
+    .getElementById("hideRising")
+    ?.addEventListener("click", hideRising);
 
   document
     .getElementById("showRising")
